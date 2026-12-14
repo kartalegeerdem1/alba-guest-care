@@ -7,7 +7,7 @@ import { updateComplaintAction } from "@/app/actions/complaints";
 import { ComplaintForm } from "@/components/complaints/complaint-form";
 import { toDateTimeInput } from "@/lib/utils/format";
 
-export const metadata: Metadata = { title: "Edit complaint" };
+export const metadata: Metadata = { title: "Şikâyeti düzenle" };
 
 export default async function EditComplaintPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireUser();
@@ -25,9 +25,9 @@ export default async function EditComplaintPage({ params }: { params: Promise<{ 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
-        <p className="font-mono text-xs font-semibold text-gold-strong">{complaint.code}</p>
-        <h2 className="font-display text-3xl font-semibold text-ink">Edit complaint details</h2>
-        <p className="mt-1 text-sm text-muted">Priority, assignment and status are changed from the complaint page. Every change is recorded in the history.</p>
+        <p className="font-mono text-xs font-semibold text-accent-strong">{complaint.code}</p>
+        <h2 className="font-display text-2xl font-semibold text-ink">Şikâyet ayrıntılarını düzenle</h2>
+        <p className="mt-1 text-sm text-muted">Öncelik, atama ve durum şikâyet sayfasından değiştirilir. Her değişiklik geçmişe kaydedilir.</p>
       </div>
       <ComplaintForm
         mode="edit"

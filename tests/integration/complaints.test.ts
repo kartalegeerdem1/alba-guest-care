@@ -33,13 +33,13 @@ describe("create complaint", () => {
   it("derives the department from the assignee and rejects mismatches", async () => {
     const c = await createComplaint(f.actors.frontOffice, input({ categoryId: f.cats.cleanliness.id, assigneeId: f.users.housekeeper.id }));
     expect(c.departmentId).toBe(f.depts.hk.id);
-    await expect(createComplaint(f.actors.frontOffice, input({ categoryId: f.cats.cleanliness.id, departmentId: f.depts.ts.id, assigneeId: f.users.housekeeper.id }))).rejects.toThrow(/does not belong/);
+    await expect(createComplaint(f.actors.frontOffice, input({ categoryId: f.cats.cleanliness.id, departmentId: f.depts.ts.id, assigneeId: f.users.housekeeper.id }))).rejects.toThrow(/departmanda değil/);
   });
 
   it("is refused for housekeeping (server-side RBAC) and for inactive categories", async () => {
-    await expect(createComplaint(f.actors.housekeeper, input({ categoryId: f.cats.cleanliness.id }))).rejects.toThrow(/cannot register/);
+    await expect(createComplaint(f.actors.housekeeper, input({ categoryId: f.cats.cleanliness.id }))).rejects.toThrow(/oluşturamaz/);
     await prisma.category.update({ where: { id: f.cats.maintenance.id }, data: { active: false } });
-    await expect(createComplaint(f.actors.frontOffice, input({ categoryId: f.cats.maintenance.id }))).rejects.toThrow(/active category/);
+    await expect(createComplaint(f.actors.frontOffice, input({ categoryId: f.cats.maintenance.id }))).rejects.toThrow(/Aktif bir kategori/);
     expect(await prisma.complaint.count()).toBe(0); // nothing half-written
   });
 });
@@ -48,7 +48,7 @@ describe("workflow", () => {
   it("enforces valid status transitions and resolution notes", async () => {
     const c = await createComplaint(f.actors.frontOffice, input({ categoryId: f.cats.cleanliness.id, departmentId: f.depts.hk.id }));
     await expect(changeStatus(f.actors.housekeeper, c.id, { status: "CLOSED", resolutionNotes: null, note: null })).rejects.toThrow();
-    await expect(changeStatus(f.actors.housekeeper, c.id, { status: "RESOLVED", resolutionNotes: null, note: null })).rejects.toThrow(/Resolution notes/);
+    await expect(changeStatus(f.actors.housekeeper, c.id, { status: "RESOLVED", resolutionNotes: null, note: null })).rejects.toThrow(/çözüm notu/i);
 
     await changeStatus(f.actors.housekeeper, c.id, { status: "IN_PROGRESS", resolutionNotes: null, note: "On my way" });
     await changeStatus(f.actors.housekeeper, c.id, { status: "PENDING", resolutionNotes: null, note: "Need maintenance help" });
@@ -61,7 +61,7 @@ describe("workflow", () => {
     expect(foNotes.map((n) => n.type)).toContain("RESOLVED");
 
     // Housekeeping cannot close; front office can.
-    await expect(changeStatus(f.actors.housekeeper, c.id, { status: "CLOSED", resolutionNotes: null, note: null })).rejects.toThrow(/role/);
+    await expect(changeStatus(f.actors.housekeeper, c.id, { status: "CLOSED", resolutionNotes: null, note: null })).rejects.toThrow(/Rolünüz/);
     const closed = await changeStatus(f.actors.frontOffice, c.id, { status: "CLOSED", resolutionNotes: null, note: null });
     expect(closed.closedAt).toBeInstanceOf(Date);
 
@@ -83,8 +83,8 @@ describe("workflow", () => {
     await changePriority(f.actors.frontOffice, c.id, "MEDIUM");
     expect(await prisma.notification.count()).toBe(0);
     const h = await prisma.complaintHistory.findMany({ where: { complaintId: c.id, action: "PRIORITY_CHANGED" } });
-    expect(h.map((x) => `${x.oldValue}->${x.newValue}`)).toEqual(["Low->Urgent", "Urgent->Medium"]);
-    await expect(changePriority(f.actors.housekeeper, c.id, "HIGH")).rejects.toThrow(/permission|cannot/i);
+    expect(h.map((x) => `${x.oldValue}->${x.newValue}`)).toEqual(["Düşük->Acil", "Acil->Orta"]);
+    await expect(changePriority(f.actors.housekeeper, c.id, "HIGH")).rejects.toThrow(/yetkiniz|değiştiremez/i);
   });
 
   it("reassigns between departments with history and notifications", async () => {
@@ -106,7 +106,7 @@ describe("workflow", () => {
     const c = await createComplaint(f.actors.frontOffice, input({ categoryId: f.cats.cleanliness.id }));
     await updateComplaintDetails(f.actors.frontOffice, c.id, { ...input({ categoryId: f.cats.maintenance.id, roomNumber: "305", reportedAt: c.reportedAt }), guestName: "Test Guest" });
     const h = await prisma.complaintHistory.findMany({ where: { complaintId: c.id, action: "UPDATED" } });
-    expect(h.map((x) => x.field).sort()).toEqual(["Category", "Room number"]);
+    expect(h.map((x) => x.field).sort()).toEqual(["Kategori", "Oda numarası"]);
     await addProgressNote(f.actors.frontOffice, c.id, "Called the guest");
     expect(await prisma.complaintHistory.count({ where: { complaintId: c.id, action: "NOTE_ADDED" } })).toBe(1);
     await expect(updateComplaintDetails(f.actors.housekeeper, c.id, input({ categoryId: f.cats.cleanliness.id }))).rejects.toThrow();
@@ -116,7 +116,7 @@ describe("workflow", () => {
 describe("delete", () => {
   it("only the supervisor can delete; audit trail and notifications survive", async () => {
     const c = await createComplaint(f.actors.frontOffice, input({ categoryId: f.cats.cleanliness.id, departmentId: f.depts.hk.id }));
-    await expect(deleteComplaint(f.actors.frontOffice, c.id)).rejects.toThrow(/supervisor/);
+    await expect(deleteComplaint(f.actors.frontOffice, c.id)).rejects.toThrow(/şef/);
     const notificationsBefore = await prisma.notification.count();
     await deleteComplaint(f.actors.supervisor, c.id, "Duplicate entry");
     expect(await prisma.complaint.findUnique({ where: { id: c.id } })).toBeNull();

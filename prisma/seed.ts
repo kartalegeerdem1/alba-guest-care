@@ -22,6 +22,7 @@ import {
   type Source,
   type Status,
 } from "../src/lib/constants";
+import { slugify } from "../src/lib/utils/slug";
 
 const prisma = new PrismaClient();
 const HOUR = 3_600_000;
@@ -41,111 +42,111 @@ const pick = <T,>(arr: readonly T[]) => arr[Math.floor(rand() * arr.length)];
 const between = (min: number, max: number) => min + rand() * (max - min);
 
 export const DEMO_ACCOUNTS = [
-  { email: "supervisor@alba-demo.local", password: "Supervisor#2026", name: "Elif Demir", role: "SUPERVISOR", jobTitle: "Front Office Supervisor", dept: "FO" },
-  { email: "frontoffice@alba-demo.local", password: "FrontOffice#2026", name: "Mert Kaya", role: "FRONT_OFFICE", jobTitle: "Front Office Agent", dept: "FO" },
-  { email: "zeynep.arslan@alba-demo.local", password: "Staff#2026", name: "Zeynep Arslan", role: "FRONT_OFFICE", jobTitle: "Guest Relations Agent", dept: "FO" },
-  { email: "can.yildiz@alba-demo.local", password: "Staff#2026", name: "Can Yıldız", role: "FRONT_OFFICE", jobTitle: "Night Auditor", dept: "FO" },
-  { email: "deniz.acar@alba-demo.local", password: "Staff#2026", name: "Deniz Acar", role: "FRONT_OFFICE", jobTitle: "Front Office Agent", dept: "FO" },
-  { email: "housekeeping@alba-demo.local", password: "Housekeeping#2026", name: "Ayşe Çelik", role: "HOUSEKEEPING", jobTitle: "Executive Housekeeper", dept: "HK" },
-  { email: "hakan.ozturk@alba-demo.local", password: "Staff#2026", name: "Hakan Öztürk", role: "HOUSEKEEPING", jobTitle: "Floor Supervisor", dept: "HK" },
-  { email: "fatma.sahin@alba-demo.local", password: "Staff#2026", name: "Fatma Şahin", role: "HOUSEKEEPING", jobTitle: "Room Attendant", dept: "HK" },
-  { email: "burak.polat@alba-demo.local", password: "Staff#2026", name: "Burak Polat", role: "HOUSEKEEPING", jobTitle: "Room Attendant", dept: "HK" },
+  { email: "supervisor@alba-demo.local", password: "Supervisor#2026", name: "Elif Demir", role: "SUPERVISOR", jobTitle: "Ön Büro Şefi", dept: "FO" },
+  { email: "frontoffice@alba-demo.local", password: "FrontOffice#2026", name: "Mert Kaya", role: "FRONT_OFFICE", jobTitle: "Resepsiyonist", dept: "FO" },
+  { email: "zeynep.arslan@alba-demo.local", password: "Staff#2026", name: "Zeynep Arslan", role: "FRONT_OFFICE", jobTitle: "Misafir İlişkileri", dept: "FO" },
+  { email: "can.yildiz@alba-demo.local", password: "Staff#2026", name: "Can Yıldız", role: "FRONT_OFFICE", jobTitle: "Gece Müdürü", dept: "FO" },
+  { email: "deniz.acar@alba-demo.local", password: "Staff#2026", name: "Deniz Acar", role: "FRONT_OFFICE", jobTitle: "Resepsiyonist", dept: "FO" },
+  { email: "housekeeping@alba-demo.local", password: "Housekeeping#2026", name: "Ayşe Çelik", role: "HOUSEKEEPING", jobTitle: "Kat Hizmetleri Müdürü", dept: "HK" },
+  { email: "hakan.ozturk@alba-demo.local", password: "Staff#2026", name: "Hakan Öztürk", role: "HOUSEKEEPING", jobTitle: "Kat Şefi", dept: "HK" },
+  { email: "fatma.sahin@alba-demo.local", password: "Staff#2026", name: "Fatma Şahin", role: "HOUSEKEEPING", jobTitle: "Oda Görevlisi", dept: "HK" },
+  { email: "burak.polat@alba-demo.local", password: "Staff#2026", name: "Burak Polat", role: "HOUSEKEEPING", jobTitle: "Oda Görevlisi", dept: "HK" },
 ] as const;
 
 const DEPARTMENTS = [
-  { code: "FO", name: "Front Office", description: "Reception, guest relations and concierge." },
-  { code: "HK", name: "Housekeeping", description: "Room cleaning, linen, amenities and public areas." },
-  { code: "TS", name: "Technical Service", description: "Maintenance of rooms, HVAC, plumbing and electrics." },
-  { code: "FB", name: "Food & Beverage", description: "Breakfast room, room service and bar." },
+  { code: "FO", name: "Ön Büro", description: "Resepsiyon, misafir ilişkileri ve konsiyerj." },
+  { code: "HK", name: "Kat Hizmetleri", description: "Oda temizliği, çarşaf-havlu, buklet ve genel alanlar." },
+  { code: "TS", name: "Teknik Servis", description: "Oda bakımı, klima, tesisat ve elektrik." },
+  { code: "FB", name: "Yiyecek & İçecek", description: "Kahvaltı salonu, oda servisi ve bar." },
 ];
 
 // category → [department code, description templates]
 const TEMPLATES: Record<string, { dept: string; texts: string[] }> = {
-  "Room Cleanliness": {
+  "Oda Temizliği": {
     dept: "HK",
     texts: [
-      "Guest found hair in the bathroom sink and shower on arrival.",
-      "Dust on the desk and bedside tables; room did not look cleaned.",
-      "Towels were not replaced although the guest left them on the floor.",
-      "Stain on the bed sheet, guest asked for fresh linen.",
-      "Bathroom bin was not emptied during daily service.",
-      "Guest reported a bad smell in the room, possibly from the carpet.",
+      "Misafir girişte lavabo ve duşta saç buldu.",
+      "Masa ve komodinlerde toz var; oda temizlenmemiş görünüyor.",
+      "Misafir havluları yere bırakmasına rağmen havlular değiştirilmedi.",
+      "Çarşafta leke var, misafir temiz nevresim istedi.",
+      "Günlük temizlikte banyo çöpü boşaltılmadı.",
+      "Odada kötü koku var, muhtemelen halıdan geliyor.",
     ],
   },
-  Maintenance: {
+  "Bakım / Arıza": {
     dept: "TS",
     texts: [
-      "Air conditioning is not cooling, room too hot at night.",
-      "Shower drain is clogged and water collects in the cabin.",
-      "No hot water in the bathroom in the morning.",
-      "Bathroom tap is leaking continuously.",
-      "Bedside lamp is broken and does not switch on.",
-      "Key card does not open the door, guest was locked out.",
-      "Heating radiator not working, guest says the room is too cold.",
+      "Klima soğutmuyor, oda gece çok sıcak.",
+      "Duş gideri tıkalı, kabinde su birikiyor.",
+      "Sabah banyoda sıcak su yok.",
+      "Banyodaki musluk sürekli damlatıyor.",
+      "Başucu lambası bozuk, yanmıyor.",
+      "Oda kartı kapıyı açmıyor, misafir dışarıda kaldı.",
+      "Kalorifer çalışmıyor, misafir odanın çok soğuk olduğunu söylüyor.",
     ],
   },
-  Noise: {
+  "Gürültü": {
     dept: "FO",
     texts: [
-      "Loud music from the neighbouring room after midnight.",
-      "Street noise from Kocatepe side; guest requested a quieter room.",
-      "Construction noise in the morning disturbed the guest's sleep.",
-      "Guests in the corridor were very loud late at night.",
+      "Gece yarısından sonra yan odadan yüksek sesli müzik geliyor.",
+      "Kocatepe tarafından sokak gürültüsü; misafir daha sessiz bir oda istedi.",
+      "Sabah saatlerindeki inşaat gürültüsü misafirin uykusunu böldü.",
+      "Koridordaki misafirler gece geç saatte çok gürültülüydü.",
     ],
   },
-  "Staff Behaviour": {
+  "Personel Davranışı": {
     dept: "FO",
     texts: [
-      "Guest felt the check-in agent was unfriendly and in a hurry.",
-      "Guest said a staff member was rude when asked about late checkout.",
-      "Room attendant entered despite the do-not-disturb sign.",
+      "Misafir, giriş işlemini yapan personeli aceleci ve soğuk buldu.",
+      "Misafir, geç çıkış sorduğunda bir personelin kaba davrandığını söyledi.",
+      "Oda görevlisi 'Rahatsız Etmeyin' kartına rağmen odaya girdi.",
     ],
   },
-  "Food and Breakfast": {
+  "Yemek ve Kahvaltı": {
     dept: "FB",
     texts: [
-      "Breakfast buffet ran out of eggs and was not refilled.",
-      "Coffee at breakfast was cold and the machine was out of order.",
-      "Limited gluten-free options at breakfast.",
-      "Room service order arrived 50 minutes late and cold.",
-      "Breakfast area tables were not cleared quickly.",
+      "Kahvaltı açık büfesinde yumurta bitti ve yenilenmedi.",
+      "Kahvaltıda kahve soğuktu, kahve makinesi arızalıydı.",
+      "Kahvaltıda glütensiz seçenek çok az.",
+      "Oda servisi siparişi 50 dakika gecikti ve soğuk geldi.",
+      "Kahvaltı salonunda masalar geç toplandı.",
     ],
   },
-  "Room Facilities": {
+  "Oda Olanakları": {
     dept: "TS",
     texts: [
-      "TV remote control not working, channels cannot be changed.",
-      "Wi-Fi connection drops repeatedly in the room.",
-      "Kettle in the room is missing.",
-      "Safe box display is blank, cannot lock valuables.",
-      "Minibar not cooling.",
-      "Hair dryer is missing from the bathroom.",
+      "Televizyon kumandası çalışmıyor, kanal değiştirilemiyor.",
+      "Odada Wi-Fi bağlantısı sürekli kopuyor.",
+      "Odada su ısıtıcı yok.",
+      "Kasa ekranı boş, değerli eşyalar kilitlenemiyor.",
+      "Minibar soğutmuyor.",
+      "Banyoda saç kurutma makinesi yok.",
     ],
   },
-  "Service Quality": {
+  "Hizmet Kalitesi": {
     dept: "FO",
     texts: [
-      "Long waiting time at reception during check-in.",
-      "Wake-up call was not made as requested.",
-      "Taxi booked via reception did not arrive on time.",
-      "Guest waited a long time for luggage to be brought to the room.",
-      "Invoice had an incorrect minibar charge.",
+      "Giriş sırasında resepsiyonda uzun süre beklendi.",
+      "İstenen uyandırma araması yapılmadı.",
+      "Resepsiyondan ayarlanan taksi zamanında gelmedi.",
+      "Misafir bavullarının odaya çıkarılmasını uzun süre bekledi.",
+      "Faturada hatalı bir minibar ücreti vardı.",
     ],
   },
-  Other: {
+  "Diğer": {
     dept: "FO",
     texts: [
-      "Guest asked about parking availability; car park was full.",
-      "Elevator was out of service for some time.",
-      "Guest found the lobby too cold in the evening.",
+      "Misafir otopark sordu; otopark doluydu.",
+      "Asansör bir süre hizmet dışı kaldı.",
+      "Misafir akşam saatlerinde lobiyi çok soğuk buldu.",
     ],
   },
 };
 
 const GUESTS = [
-  "Demo Guest A. Yılmaz", "Demo Guest J. Weber", "Demo Guest M. Rossi", "Demo Guest S. Kaplan", "Demo Guest L. Martin",
-  "Demo Guest O. Güneş", "Demo Guest K. Novak", "Demo Guest P. Ivanova", "Demo Guest R. Haddad", "Demo Guest T. Erdem",
-  "Demo Guest N. Dubois", "Demo Guest E. Johansson", null, null, null,
+  "Demo Misafir A. Yılmaz", "Demo Misafir J. Weber", "Demo Misafir M. Rossi", "Demo Misafir S. Kaplan", "Demo Misafir L. Martin",
+  "Demo Misafir O. Güneş", "Demo Misafir K. Novak", "Demo Misafir P. Ivanova", "Demo Misafir R. Haddad", "Demo Misafir T. Erdem",
+  "Demo Misafir N. Dubois", "Demo Misafir E. Johansson", null, null, null,
 ];
 const ROOMS = Array.from({ length: 6 }, (_, f) => Array.from({ length: 12 }, (_, r) => `${f + 1}${String(r + 1).padStart(2, "0")}`)).flat();
 const SOURCES: Source[] = ["FRONT_DESK", "FRONT_DESK", "PHONE", "IN_ROOM_CALL", "IN_ROOM_CALL", "EMAIL", "GUEST_SURVEY", "ONLINE_REVIEW", "STAFF_OBSERVATION"];
@@ -160,38 +161,38 @@ type Plan = {
 };
 
 function priorityFor(category: string, text: string): Priority {
-  if (/locked out|leak|no hot water/i.test(text)) return pick(["HIGH", "URGENT"] as const);
-  if (category === "Maintenance") return pick(["MEDIUM", "HIGH", "HIGH", "URGENT"] as const);
-  if (category === "Room Cleanliness" || category === "Staff Behaviour") return pick(["MEDIUM", "MEDIUM", "HIGH"] as const);
+  if (/dışarıda kaldı|damlatıyor|sıcak su yok/i.test(text)) return pick(["HIGH", "URGENT"] as const);
+  if (category === "Bakım / Arıza") return pick(["MEDIUM", "HIGH", "HIGH", "URGENT"] as const);
+  if (category === "Oda Temizliği" || category === "Personel Davranışı") return pick(["MEDIUM", "MEDIUM", "HIGH"] as const);
   return pick(["LOW", "LOW", "MEDIUM", "MEDIUM", "HIGH"] as const);
 }
 
 function buildPlans(): Plan[] {
   const plans: Plan[] = [
     // Deliberate recurring patterns (for recurring-problem detection)
-    { category: "Maintenance", text: "Air conditioning is not cooling, room too hot at night.", room: "304", daysAgo: 24, priority: "HIGH" },
-    { category: "Maintenance", text: "Air conditioning makes a loud noise and still not cooling properly.", room: "304", daysAgo: 12, priority: "HIGH" },
-    { category: "Maintenance", text: "Guest says the air conditioning in the room stopped working again.", room: "304", daysAgo: 2, priority: "URGENT", forceStatus: "IN_PROGRESS" },
-    { category: "Room Cleanliness", text: "Dust under the bed and on the wardrobe shelves.", room: "512", daysAgo: 18, priority: "MEDIUM" },
-    { category: "Room Cleanliness", text: "Hair found on the pillow, guest unhappy with cleaning standard.", room: "512", daysAgo: 4, priority: "HIGH", forceStatus: "PENDING" },
-    { category: "Noise", text: "Loud music from the neighbouring room after midnight.", room: "208", daysAgo: 9, priority: "MEDIUM" },
-    { category: "Noise", text: "Noise from the service lift next to the room during the night.", room: "208", daysAgo: 3, priority: "MEDIUM", forceStatus: "NEW" },
-    { category: "Room Facilities", text: "Wi-Fi connection drops repeatedly in the room.", room: "411", daysAgo: 15, priority: "MEDIUM" },
-    { category: "Room Facilities", text: "Wi-Fi is very slow, guest cannot join video calls.", room: "607", daysAgo: 8, priority: "MEDIUM" },
-    { category: "Room Facilities", text: "No internet connection on the sixth floor, Wi-Fi not found.", room: "610", daysAgo: 1, priority: "HIGH", forceStatus: "NEW" },
-    { category: "Food and Breakfast", text: "Breakfast buffet ran out of eggs and was not refilled.", room: "115", daysAgo: 6, priority: "LOW" },
-    { category: "Food and Breakfast", text: "Coffee at breakfast was cold and the machine was out of order.", room: "302", daysAgo: 5, priority: "LOW" },
+    { category: "Bakım / Arıza", text: "Klima soğutmuyor, oda gece çok sıcak.", room: "304", daysAgo: 24, priority: "HIGH" },
+    { category: "Bakım / Arıza", text: "Klima çok ses yapıyor ve hâlâ düzgün soğutmuyor.", room: "304", daysAgo: 12, priority: "HIGH" },
+    { category: "Bakım / Arıza", text: "Misafir odadaki klimanın yine çalışmadığını söylüyor.", room: "304", daysAgo: 2, priority: "URGENT", forceStatus: "IN_PROGRESS" },
+    { category: "Oda Temizliği", text: "Yatağın altında ve dolap raflarında toz var.", room: "512", daysAgo: 18, priority: "MEDIUM" },
+    { category: "Oda Temizliği", text: "Yastıkta saç bulundu, misafir temizlik standardından memnun değil.", room: "512", daysAgo: 4, priority: "HIGH", forceStatus: "PENDING" },
+    { category: "Gürültü", text: "Gece yarısından sonra yan odadan yüksek sesli müzik geliyor.", room: "208", daysAgo: 9, priority: "MEDIUM" },
+    { category: "Gürültü", text: "Gece boyunca odanın yanındaki servis asansöründen gürültü geliyor.", room: "208", daysAgo: 3, priority: "MEDIUM", forceStatus: "NEW" },
+    { category: "Oda Olanakları", text: "Odada Wi-Fi bağlantısı sürekli kopuyor.", room: "411", daysAgo: 15, priority: "MEDIUM" },
+    { category: "Oda Olanakları", text: "Wi-Fi çok yavaş, misafir görüntülü görüşmeye katılamıyor.", room: "607", daysAgo: 8, priority: "MEDIUM" },
+    { category: "Oda Olanakları", text: "Altıncı katta internet yok, Wi-Fi ağı görünmüyor.", room: "610", daysAgo: 1, priority: "HIGH", forceStatus: "NEW" },
+    { category: "Yemek ve Kahvaltı", text: "Kahvaltı açık büfesinde yumurta bitti ve yenilenmedi.", room: "115", daysAgo: 6, priority: "LOW" },
+    { category: "Yemek ve Kahvaltı", text: "Kahvaltıda kahve soğuktu, kahve makinesi arızalıydı.", room: "302", daysAgo: 5, priority: "LOW" },
     // Open items that will be overdue → triggers overdue notifications
-    { category: "Maintenance", text: "Bathroom tap is leaking continuously.", room: "109", daysAgo: 1.4, priority: "URGENT", forceStatus: "IN_PROGRESS" },
-    { category: "Room Cleanliness", text: "Bathroom bin was not emptied during daily service.", room: "406", daysAgo: 2.5, priority: "MEDIUM", forceStatus: "NEW" },
-    { category: "Service Quality", text: "Invoice had an incorrect minibar charge.", room: "203", daysAgo: 4.2, priority: "LOW", forceStatus: "PENDING" },
+    { category: "Bakım / Arıza", text: "Banyodaki musluk sürekli damlatıyor.", room: "109", daysAgo: 1.4, priority: "URGENT", forceStatus: "IN_PROGRESS" },
+    { category: "Oda Temizliği", text: "Günlük temizlikte banyo çöpü boşaltılmadı.", room: "406", daysAgo: 2.5, priority: "MEDIUM", forceStatus: "NEW" },
+    { category: "Hizmet Kalitesi", text: "Faturada hatalı bir minibar ücreti vardı.", room: "203", daysAgo: 4.2, priority: "LOW", forceStatus: "PENDING" },
     // Fresh items that are still within target
-    { category: "Room Cleanliness", text: "Towels were not replaced although the guest left them on the floor.", room: "215", daysAgo: 0.1, priority: "MEDIUM", forceStatus: "NEW" },
-    { category: "Staff Behaviour", text: "Guest felt the check-in agent was unfriendly and in a hurry.", room: "118", daysAgo: 0.3, priority: "MEDIUM", forceStatus: "NEW" },
+    { category: "Oda Temizliği", text: "Misafir havluları yere bırakmasına rağmen havlular değiştirilmedi.", room: "215", daysAgo: 0.1, priority: "MEDIUM", forceStatus: "NEW" },
+    { category: "Personel Davranışı", text: "Misafir, giriş işlemini yapan personeli aceleci ve soğuk buldu.", room: "118", daysAgo: 0.3, priority: "MEDIUM", forceStatus: "NEW" },
   ];
   const categories = Object.keys(TEMPLATES);
   // Category weights: cleanliness & maintenance occur most often.
-  const weighted = categories.flatMap((c) => Array(c === "Room Cleanliness" || c === "Maintenance" ? 3 : c === "Other" ? 1 : 2).fill(c));
+  const weighted = categories.flatMap((c) => Array(c === "Oda Temizliği" || c === "Bakım / Arıza" ? 3 : c === "Diğer" ? 1 : 2).fill(c));
   while (plans.length < 54) {
     const category = pick(weighted);
     const text = pick(TEMPLATES[category].texts);
@@ -222,7 +223,7 @@ async function main() {
   const categories = new Map<string, number>();
   for (const [i, name] of DEFAULT_CATEGORIES.entries()) {
     const c = await prisma.category.create({
-      data: { name, slug: name.toLowerCase().replace(/[^a-z0-9]+/g, "-"), sortOrder: i },
+      data: { name, slug: slugify(name), sortOrder: i },
     });
     categories.set(name, c.id);
   }
@@ -247,12 +248,12 @@ async function main() {
 
   await prisma.setting.createMany({
     data: [
-      ...PRIORITIES.map((p) => ({ key: SETTING_KEYS.targetHours(p), value: String(DEFAULT_TARGET_HOURS[p]), description: `Resolution target for ${PRIORITY_LABELS[p]} priority (hours)` })),
-      { key: SETTING_KEYS.recurringWindowDays, value: String(DEFAULT_RECURRING.windowDays), description: "Dashboard recurring-problem window (days)" },
-      { key: SETTING_KEYS.recurringCategoryThreshold, value: String(DEFAULT_RECURRING.categoryThreshold), description: "Complaints in a category to flag it as recurring" },
-      { key: SETTING_KEYS.recurringRoomThreshold, value: String(DEFAULT_RECURRING.roomThreshold), description: "Complaints in the same room & category to flag a repeat issue" },
-      { key: SETTING_KEYS.recurringIssueThreshold, value: String(DEFAULT_RECURRING.issueThreshold), description: "Complaints mentioning the same issue keyword to flag it" },
-      { key: "system.demoData", value: "true", description: "Database contains fictional demonstration data" },
+      ...PRIORITIES.map((p) => ({ key: SETTING_KEYS.targetHours(p), value: String(DEFAULT_TARGET_HOURS[p]), description: `${PRIORITY_LABELS[p]} öncelik için çözüm hedefi (saat)` })),
+      { key: SETTING_KEYS.recurringWindowDays, value: String(DEFAULT_RECURRING.windowDays), description: "Tekrarlayan sorun analiz penceresi (gün)" },
+      { key: SETTING_KEYS.recurringCategoryThreshold, value: String(DEFAULT_RECURRING.categoryThreshold), description: "Kategoriyi tekrarlayan saymak için gereken şikâyet sayısı" },
+      { key: SETTING_KEYS.recurringRoomThreshold, value: String(DEFAULT_RECURRING.roomThreshold), description: "Aynı oda ve kategoride tekrar saymak için gereken şikâyet sayısı" },
+      { key: SETTING_KEYS.recurringIssueThreshold, value: String(DEFAULT_RECURRING.issueThreshold), description: "Aynı sorun anahtar kelimesi için gereken şikâyet sayısı" },
+      { key: "system.demoData", value: "true", description: "Veritabanı kurgusal demo verisi içeriyor" },
     ],
   });
 
@@ -290,15 +291,15 @@ async function main() {
     }
     const resolutionNotes = resolvedAt
       ? pick([
-          "Issue checked and fixed; guest informed and satisfied.",
-          "Room re-cleaned by housekeeping and inspected by floor supervisor.",
-          "Technician repaired the fault; tested together with the guest.",
-          "Apologised to the guest and offered a complimentary drink.",
-          "Guest moved to another room of the same type.",
-          "Replacement item delivered to the room.",
+          "Sorun kontrol edilip giderildi; misafir bilgilendirildi ve memnun.",
+          "Oda kat hizmetleri tarafından yeniden temizlendi, kat şefi kontrol etti.",
+          "Teknisyen arızayı giderdi; misafirle birlikte test edildi.",
+          "Misafirden özür dilendi ve ikram içecek sunuldu.",
+          "Misafir aynı tipte başka bir odaya taşındı.",
+          "Yenisi odaya teslim edildi.",
         ])
       : status === "PENDING"
-        ? "Waiting for spare part / guest availability."
+        ? "Yedek parça / misafirin uygun olması bekleniyor."
         : null;
 
     const complaint = await prisma.complaint.create({
@@ -328,7 +329,7 @@ async function main() {
 
     // History consistent with the final state
     const history: { action: string; field?: string; oldValue?: string; newValue?: string; note?: string; actorId: number; createdAt: Date }[] = [
-      { action: "CREATED", note: `Registered with ${PRIORITY_LABELS[plan.priority]} priority.`, actorId: creator.id, createdAt: reportedAt },
+      { action: "CREATED", note: `${PRIORITY_LABELS[plan.priority]} öncelikle kaydedildi.`, actorId: creator.id, createdAt: reportedAt },
       { action: "DEPARTMENT_ASSIGNED", field: "department", newValue: dept.name, actorId: creator.id, createdAt: new Date(reportedAt.getTime() + 60_000) },
     ];
     const worker = assignee ?? creator;
@@ -357,8 +358,8 @@ async function main() {
           userId,
           complaintId: complaint.id,
           type: "NEW_COMPLAINT",
-          title: `New ${PRIORITY_LABELS[plan.priority].toLowerCase()}-priority complaint ${code}`,
-          message: `Room ${plan.room} · ${plan.category}: ${plan.text}`,
+          title: `Yeni ${PRIORITY_LABELS[plan.priority].toLocaleLowerCase("tr-TR")} öncelikli şikâyet: ${code}`,
+          message: `Oda ${plan.room} · ${plan.category}: ${plan.text}`,
           createdAt: reportedAt,
           readAt: plan.daysAgo > 3 ? new Date(reportedAt.getTime() + HOUR) : null,
         })),

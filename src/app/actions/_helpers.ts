@@ -6,7 +6,7 @@ import { PermissionError } from "@/lib/auth/permissions";
 /** The authenticated actor for a server action. Throws if the session is missing/invalid. */
 export async function requireActor() {
   const user = await getCurrentUser();
-  if (!user) throw new PermissionError("Your session has expired. Please sign in again.");
+  if (!user) throw new PermissionError("Oturumunuzun süresi doldu. Lütfen tekrar giriş yapın.");
   return user;
 }
 

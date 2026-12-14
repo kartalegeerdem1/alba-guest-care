@@ -11,6 +11,11 @@ describe("recurring problem detection", () => {
     expect(matchIssues("Klima çalışmıyor")).toContain("air_conditioning");
     expect(matchIssues("Wi-Fi keeps dropping")).toContain("wifi");
     expect(matchIssues("Lovely stay")).toEqual([]);
+    expect(matchIssues("Klima soğutmuyor, oda gece çok sıcak.")).toContain("air_conditioning");
+    expect(matchIssues("Odada Wi-Fi bağlantısı sürekli kopuyor.")).toContain("wifi");
+    expect(matchIssues("Banyodaki musluk sürekli damlatıyor.")).toContain("plumbing");
+    expect(matchIssues("Kahvaltıda kahve soğuktu.")).toContain("breakfast");
+    expect(matchIssues("Harika bir konaklamaydı")).toEqual([]);
   });
 
   it("flags recurring categories with trend versus the previous period", () => {
@@ -52,7 +57,7 @@ describe("prioritisation", () => {
     const a = attentionScore(urgent, TARGETS, new Set(), NOW);
     const b = attentionScore(low, TARGETS, new Set(), NOW);
     expect(a.score).toBe(40 + 45 + 20); // priority + capped time pressure + overdue
-    expect(a.reasons).toContain("overdue (+20)");
+    expect(a.reasons).toContain("süresi aşıldı (+20)");
     expect(a.score).toBeGreaterThan(b.score);
   });
 
@@ -70,9 +75,11 @@ describe("prioritisation", () => {
   });
 
   it("suggests priority from keywords and category", () => {
-    expect(suggestPriority("Maintenance", "Water leak from the ceiling").priority).toBe("URGENT");
-    expect(suggestPriority("Room Facilities", "TV is broken").priority).toBe("HIGH");
-    expect(suggestPriority("Room Cleanliness", "Room was a bit untidy").priority).toBe("MEDIUM");
-    expect(suggestPriority("Other", "Asked about parking").priority).toBe("LOW");
+    expect(suggestPriority("Bakım / Arıza", "Tavandan su sızıntısı var").priority).toBe("URGENT");
+    expect(suggestPriority("Oda Olanakları", "Televizyon bozuk").priority).toBe("HIGH");
+    expect(suggestPriority("Oda Temizliği", "Oda biraz dağınıktı").priority).toBe("MEDIUM");
+    expect(suggestPriority("Diğer", "Otopark hakkında bilgi istedi").priority).toBe("LOW");
+    // English phrasing is still recognised
+    expect(suggestPriority("Diğer", "Water leak from the ceiling").priority).toBe("URGENT");
   });
 });

@@ -11,33 +11,33 @@ export function TimeAnalysis({ daily, weekly, monthly, summaries, weekdays }: { 
   const [g, setG] = useState<"day" | "week" | "month">(daily.length > 62 ? "week" : "day");
   const data = g === "day" ? daily : g === "week" ? weekly : monthly;
   const s = summaries[g];
-  const unit = { day: "day", week: "week", month: "month" }[g];
+  const unit = { day: "gün", week: "hafta", month: "ay" }[g];
   return (
     <div className="grid gap-6 lg:grid-cols-3">
       <div className="lg:col-span-2">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="inline-flex rounded-lg border border-line bg-subtle p-0.5" role="tablist" aria-label="Granularity">
+          <div className="inline-flex rounded-lg border border-line bg-subtle p-0.5" role="tablist" aria-label="Zaman aralığı">
             {(["day", "week", "month"] as const).map((k) => (
               <button key={k} role="tab" aria-selected={g === k} onClick={() => setG(k)} className={cn("rounded-md px-3 py-1 text-xs font-medium", g === k ? "bg-surface text-ink shadow-card" : "text-muted hover:text-ink")}>
-                {k === "day" ? "Daily" : k === "week" ? "Weekly" : "Monthly"}
+                {k === "day" ? "Günlük" : k === "week" ? "Haftalık" : "Aylık"}
               </button>
             ))}
           </div>
           <p className="text-xs text-muted">
-            Average <strong className="text-ink">{s.average.toFixed(1)}</strong> per {unit}
+            Ortalama <strong className="text-ink">{s.average.toFixed(1).replace(".", ",")}</strong> / {unit}
             {s.peakLabel ? (
               <>
                 {" "}
-                · busiest <strong className="text-ink">{s.peakLabel}</strong> ({s.peakCount})
+                · en yoğun <strong className="text-ink">{s.peakLabel}</strong> ({s.peakCount})
               </>
             ) : null}
           </p>
         </div>
-        <TrendChart data={data} caption={`Complaints per ${unit}`} height={280} />
+        <TrendChart data={data} caption={`${unit} başına şikâyet`} height={280} />
       </div>
       <div>
-        <p className="mb-4 text-xs font-medium text-muted">By day of week</p>
-        <ColumnChart data={weekdays} caption="Complaints by weekday" height={280} />
+        <p className="mb-4 text-xs font-medium text-muted">Haftanın günlerine göre</p>
+        <ColumnChart data={weekdays} caption="Haftanın günlerine göre şikâyetler" height={280} />
       </div>
     </div>
   );

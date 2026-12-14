@@ -18,13 +18,13 @@ describe("administration", () => {
     const u = await admin.createUser(f.actors.supervisor, data);
     expect(u.passwordHash).not.toContain("Secret123");
     expect(await verifyPassword("Secret123", u.passwordHash)).toBe(true);
-    await expect(admin.createUser(f.actors.supervisor, data)).rejects.toThrow(/already exists/);
+    await expect(admin.createUser(f.actors.supervisor, data)).rejects.toThrow(/zaten var/);
   });
 
   it("keeps at least one active supervisor", async () => {
     const s = f.users.supervisor;
     const base = { id: s.id, name: s.name, email: s.email, jobTitle: null, departmentId: s.departmentId, password: null };
-    await expect(admin.updateUser(f.actors.supervisor, { ...base, role: "SUPERVISOR", active: false })).rejects.toThrow(/own supervisor/);
+    await expect(admin.updateUser(f.actors.supervisor, { ...base, role: "SUPERVISOR", active: false })).rejects.toThrow(/şef hesabınızı/);
     const other = await admin.createUser(f.actors.supervisor, { name: "Second Sup", email: "s2@test.local", role: "SUPERVISOR", jobTitle: null, departmentId: f.depts.fo.id, password: "Secret123" });
     const otherActor = { id: other.id, role: "SUPERVISOR" as const, departmentId: other.departmentId };
     await admin.updateUser(otherActor, { ...base, role: "FRONT_OFFICE", active: true }); // allowed: another supervisor remains
@@ -33,8 +33,8 @@ describe("administration", () => {
 
   it("protects referenced departments and categories from deletion", async () => {
     await createComplaint(f.actors.frontOffice, input({ categoryId: f.cats.cleanliness.id, departmentId: f.depts.hk.id }));
-    await expect(admin.deleteCategory(f.actors.supervisor, f.cats.cleanliness.id)).rejects.toThrow(/Deactivate/);
-    await expect(admin.deleteDepartment(f.actors.supervisor, f.depts.hk.id)).rejects.toThrow(/Deactivate/);
+    await expect(admin.deleteCategory(f.actors.supervisor, f.cats.cleanliness.id)).rejects.toThrow(/pasifleştirin/);
+    await expect(admin.deleteDepartment(f.actors.supervisor, f.depts.hk.id)).rejects.toThrow(/pasifleştirin/);
     await admin.deleteCategory(f.actors.supervisor, f.cats.maintenance.id);
     expect(await prisma.category.count()).toBe(1);
     const c = await admin.saveCategory(f.actors.supervisor, { name: "Wi-Fi & Technology", description: null, active: true });
@@ -48,7 +48,7 @@ describe("administration", () => {
   });
 
   it("changing own password requires the current password", async () => {
-    await expect(admin.changeOwnPassword(f.actors.housekeeper, "wrong", "NewPass123")).rejects.toThrow(/incorrect/);
+    await expect(admin.changeOwnPassword(f.actors.housekeeper, "wrong", "NewPass123")).rejects.toThrow(/hatalı/);
     await admin.changeOwnPassword(f.actors.housekeeper, "Password1", "NewPass123");
     const u = await prisma.user.findUniqueOrThrow({ where: { id: f.users.housekeeper.id } });
     expect(await verifyPassword("NewPass123", u.passwordHash)).toBe(true);

@@ -3,7 +3,7 @@
  * Notification table, addressed to individual users.
  */
 import { prisma, type Db } from "@/lib/db";
-import type { NotificationType } from "@/lib/constants";
+import { PRIORITY_LABELS, type NotificationType } from "@/lib/constants";
 import { deadlineFor } from "@/lib/analytics/overdue";
 import { getResolutionTargets } from "./settings";
 import type { Priority } from "@/lib/constants";
@@ -61,8 +61,8 @@ export async function syncOverdueNotifications(now: Date = new Date(), db: typeo
       const recipients = await resolveRecipients(tx, { supervisors: true, departmentId: c.departmentId, assigneeId: c.assigneeId });
       await notify(tx, recipients, {
         type: "OVERDUE",
-        title: `${c.code} is overdue`,
-        message: `Room ${c.roomNumber}: the ${c.priority.toLowerCase()}-priority resolution target of ${targets[c.priority as Priority]}h has passed.`,
+        title: `${c.code} hedef süreyi aştı`,
+        message: `Oda ${c.roomNumber}: ${PRIORITY_LABELS[c.priority as Priority].toLocaleLowerCase("tr-TR")} öncelik için ${targets[c.priority as Priority]} saatlik çözüm hedefi geçti.`,
         complaintId: c.id,
       });
       flagged++;

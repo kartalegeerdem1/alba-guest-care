@@ -9,7 +9,7 @@ export type Actor = { id: number; role: Role; departmentId: number | null };
 export type ComplaintScope = { departmentId: number | null; assigneeId: number | null };
 
 export class PermissionError extends Error {
-  constructor(message = "You do not have permission to perform this action.") {
+  constructor(message = "Bu işlem için yetkiniz yok.") {
     super(message);
     this.name = "PermissionError";
   }

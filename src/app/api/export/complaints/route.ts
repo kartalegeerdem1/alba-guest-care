@@ -13,8 +13,8 @@ import { toDateInput } from "@/lib/utils/format";
 /** CSV export of complaints matching the same filters as the complaint list. */
 export async function GET(req: NextRequest) {
   const user = await getCurrentUser();
-  if (!user) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
-  if (!can.exportData(user)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  if (!user) return NextResponse.json({ error: "Oturum açılmamış" }, { status: 401 });
+  if (!can.exportData(user)) return NextResponse.json({ error: "Bu işlem için yetkiniz yok" }, { status: 403 });
 
   const params: Record<string, string> = {};
   req.nextUrl.searchParams.forEach((v, k) => (params[k] = v));
@@ -24,7 +24,7 @@ export async function GET(req: NextRequest) {
   const now = new Date();
 
   const csv = toCsv(
-    ["Complaint ID", "Reported at", "Room", "Guest", "Category", "Description", "Source", "Priority", "Status", "Department", "Assigned employee", "Overdue", "Resolution notes", "Resolved at", "Resolution hours", "Created by", "Last updated"],
+    ["Şikâyet No", "Bildirim zamanı", "Oda", "Misafir", "Kategori", "Açıklama", "Kaynak", "Öncelik", "Durum", "Departman", "Atanan personel", "Süresi aştı", "Çözüm notu", "Çözüm zamanı", "Çözüm süresi (saat)", "Kaydeden", "Son güncelleme"],
     rows.map((c) => {
       const status = c.status as Status;
       const priority = c.priority as Priority;
@@ -41,7 +41,7 @@ export async function GET(req: NextRequest) {
         STATUS_LABELS[status],
         c.department?.name,
         c.assignee?.name,
-        isOverdue({ priority, reportedAt: c.reportedAt, status, resolvedAt: c.resolvedAt }, targets, now) ? "Yes" : "No",
+        isOverdue({ priority, reportedAt: c.reportedAt, status, resolvedAt: c.resolvedAt }, targets, now) ? "Evet" : "Hayır",
         c.resolutionNotes,
         c.resolvedAt,
         hours === null ? "" : hours.toFixed(2),
@@ -53,7 +53,7 @@ export async function GET(req: NextRequest) {
   return new NextResponse(csv, {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="alba-complaints-${toDateInput(now)}.csv"`,
+      "Content-Disposition": `attachment; filename="alba-sikayetler-${toDateInput(now)}.csv"`,
       "Cache-Control": "no-store",
     },
   });

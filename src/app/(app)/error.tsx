@@ -10,9 +10,9 @@ export default function AppError({ error, reset }: { error: Error & { digest?: s
     <Card>
       <EmptyState
         icon={<AlertCircle />}
-        title="Something went wrong"
-        description="The page could not be loaded. Your data is safe — please try again."
-        action={<Button onClick={reset}>Try again</Button>}
+        title="Bir sorun oluştu"
+        description="Sayfa yüklenemedi. Verileriniz güvende — lütfen tekrar deneyin."
+        action={<Button onClick={reset}>Tekrar dene</Button>}
       />
     </Card>
   );

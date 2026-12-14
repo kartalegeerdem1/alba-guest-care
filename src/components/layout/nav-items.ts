@@ -2,12 +2,12 @@ import { BarChart3, Bell, FilePlus2, LayoutDashboard, ListChecks, Settings } fro
 import type { Role } from "@/lib/constants";
 
 export const NAV_ITEMS = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, roles: ["SUPERVISOR", "FRONT_OFFICE", "HOUSEKEEPING"] },
-  { href: "/complaints", label: "Complaints", icon: ListChecks, roles: ["SUPERVISOR", "FRONT_OFFICE", "HOUSEKEEPING"] },
-  { href: "/complaints/new", label: "New Complaint", icon: FilePlus2, roles: ["SUPERVISOR", "FRONT_OFFICE"] },
-  { href: "/analytics", label: "Analytics", icon: BarChart3, roles: ["SUPERVISOR", "FRONT_OFFICE"] },
-  { href: "/notifications", label: "Notifications", icon: Bell, roles: ["SUPERVISOR", "FRONT_OFFICE", "HOUSEKEEPING"] },
-  { href: "/settings", label: "Settings", icon: Settings, roles: ["SUPERVISOR", "FRONT_OFFICE", "HOUSEKEEPING"] },
+  { href: "/dashboard", label: "Genel Bakış", icon: LayoutDashboard, roles: ["SUPERVISOR", "FRONT_OFFICE", "HOUSEKEEPING"] },
+  { href: "/complaints", label: "Şikâyetler", icon: ListChecks, roles: ["SUPERVISOR", "FRONT_OFFICE", "HOUSEKEEPING"] },
+  { href: "/complaints/new", label: "Yeni Şikâyet", icon: FilePlus2, roles: ["SUPERVISOR", "FRONT_OFFICE"] },
+  { href: "/analytics", label: "Analiz ve Rapor", icon: BarChart3, roles: ["SUPERVISOR", "FRONT_OFFICE"] },
+  { href: "/notifications", label: "Bildirimler", icon: Bell, roles: ["SUPERVISOR", "FRONT_OFFICE", "HOUSEKEEPING"] },
+  { href: "/settings", label: "Ayarlar", icon: Settings, roles: ["SUPERVISOR", "FRONT_OFFICE", "HOUSEKEEPING"] },
 ] as const satisfies readonly { href: string; label: string; roles: readonly Role[]; icon: unknown }[];
 
 export function navFor(role: Role) {
@@ -16,10 +16,10 @@ export function navFor(role: Role) {
 
 /** Title shown in the top bar for a pathname. */
 export function titleFor(pathname: string): string {
-  if (pathname === "/complaints/new") return "New Complaint";
-  if (/^\/complaints\/\d+\/edit/.test(pathname)) return "Edit Complaint";
-  if (/^\/complaints\/\d+/.test(pathname)) return "Complaint Details";
-  if (pathname.startsWith("/analytics/report")) return "Analytics Report";
+  if (pathname === "/complaints/new") return "Yeni Şikâyet";
+  if (/^\/complaints\/\d+\/edit/.test(pathname)) return "Şikâyeti Düzenle";
+  if (/^\/complaints\/\d+/.test(pathname)) return "Şikâyet Ayrıntısı";
+  if (pathname.startsWith("/analytics/report")) return "Analiz Raporu";
   const item = NAV_ITEMS.find((i) => pathname === i.href || pathname.startsWith(i.href + "/"));
-  return item?.label ?? "Alba Guest Care";
+  return item?.label ?? "Alba Ankara";
 }

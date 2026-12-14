@@ -20,6 +20,8 @@ An internal web application for **Alba Ankara Hotel** (Kocatepe, Kızılay, Anka
 | Auth | bcrypt-hashed passwords and a signed HS256 session cookie (httpOnly) via `jose` |
 | Tests | Vitest (unit + database integration tests) |
 
+The user interface is in **Turkish** (labels, messages, validation errors, CSV headers, reports and `tr-TR` date formatting). The design is deliberately plain and corporate: grey-white surfaces with a single teal accent taken from the hotel logo (logo teal #00A8A0, darkened to #007F79 so white text on it stays readable). The logo's red-orange-yellow arc appears as a thin stripe at the top of the sidebar and sign-in form, and its orange is the second chart colour. All of this is defined once in `src/app/globals.css` (`--color-primary`, `--color-accent*`, `--color-series-*`, `brand-arc`).
+
 It runs entirely on your machine. It needs no paid services, API keys, e-mail/SMS providers or cloud infrastructure, and fonts are bundled through npm, so it also works offline.
 
 ---
@@ -128,7 +130,7 @@ Integrity rules:
 Every rule lives in `src/lib/auth/permissions.ts` and is checked again inside the service layer and the route handlers. Hidden buttons are only a convenience, not the protection.
 
 ### Complaint management
-* Create, view, edit, and delete (supervisor only; you must type `DELETE` to confirm).
+* Create, view, edit, and delete (supervisor only; you must type `SİL` to confirm).
 * Assign to a department and/or an employee. An employee must belong to the chosen department.
 * **Status workflow (state machine):** `New → In Progress ⇄ Pending → Resolved → Closed`, with re-open back to In Progress. Invalid transitions (for example New → Closed) are rejected, and resolving requires resolution notes.
 * A complete history timeline on every complaint, plus free-form progress notes.
@@ -138,7 +140,7 @@ Every rule lives in `src/lib/auth/permissions.ts` and is checked again inside th
 Free-text search by complaint ID, guest name, room number or description. Combinable filters for status (multi-select), priority (multi-select), category, department, employee, date range and *overdue only*. You can sort by date, priority, status, last update or room, change the sort direction, page through results, and clear all filters at once. Everything lives in the URL, so a filtered view can be shared or bookmarked.
 
 ### Dashboard
-KPI cards (Total, New, In Progress, Resolved, Overdue, Resolution rate) and charts: complaints over time, by category, by status, by priority, department performance, and a 12-month trend. It also has lists for *Needs attention* (ranked by attention score), *Overdue*, *Recent complaints* and *Most reported categories*. The period selector offers Daily, Weekly, Monthly, Quarter, Year or a Custom range. Every figure is computed from the database on each request.
+A single strip of key figures (Total, New, In Progress, Resolved, Overdue, Resolution rate), an *act now* list (overdue complaints first, then the highest attention scores), the most recent complaints, and one chart panel with tabs for the six charts: complaints over time, by category, by status, by priority, department performance, and a 12-month trend. Showing one chart at a time keeps the page calm. The period selector offers Today, 7 days, 30 days, 90 days, 12 months or a custom range. Every figure is computed from the database on each request.
 
 ### Analytics and reporting
 * **A. Category analysis:** frequency and percentage per category.
@@ -146,7 +148,8 @@ KPI cards (Total, New, In Progress, Resolved, Overdue, Resolution rate) and char
 * **C. Resolution performance:** average, median, fastest and slowest resolution (with complaint ID), resolution rate, unresolved count, and the share resolved within target. Each figure is compared with the previous period.
 * **D. Department performance:** assigned, resolved, outstanding and overdue complaints, average resolution time and rate.
 * **E. Recurring problem detection:** see below.
-* **F. Reporting:** a printable report (*Print / Save as PDF*), a **CSV export of complaint records** (respects the current filters), and a **CSV analytical summary** of every section.
+* Sections A–E are shown as tabs on the analytics page, one at a time.
+* **F. Reporting:** a printable report (*Yazdır / PDF olarak kaydet*), a **CSV export of complaint records** (respects the current filters), and a **CSV analytical summary** of every section.
 
 ### Notifications
 Internal notifications are created when a complaint is **registered**, **assigned to another department or employee**, **escalated in priority**, becomes **overdue**, or is **resolved**. The notification centre shows read/unread state, lets you mark items read or unread or mark all as read, and has an unread badge in the top bar and sidebar.
@@ -222,6 +225,25 @@ Integration tests run against a separate database (`prisma/test.db`). It is rebu
 **Automated coverage (55 tests):** resolution and overdue maths, SLA states, distributions, KPIs, time bucketing, department performance, recurring detection, the attention score and priority suggestion, the status state machine, role permissions, Zod validation, URL filter parsing, CSV escaping (including formula-injection protection), and date ranges. The integration tests cover complaint creation (codes, history, notifications, transactions), server-side RBAC, the whole status workflow, priority escalation, reassignment, field-level edit history, deletion that keeps the audit trail, one-time overdue notifications, per-user read state, combined search/filter/sort/pagination, the housekeeping scope, persistence through a fresh connection, and administration rules.
 
 ---
+
+## Hotel logo and photos
+
+The app never downloads images from the internet. The hotel's official files are copied into `public/` and picked up automatically (no code change, no rebuild needed for `next start`):
+
+| File | Used for |
+|---|---|
+| `public/brand/logo.svg` (or `.png`, `.webp`) | Sidebar and sign-in page; replaces the typographic "A" mark |
+| `public/brand/exterior.jpg` (or `.jpeg`, `.webp`, `.png`) | Full-height photo on the sign-in page |
+| `public/brand/interior.jpg` | Smaller photo on the sign-in page |
+| `public/rooms/304.jpg` | Photo for one room, shown next to the room number |
+| `public/rooms/floor-3.jpg` | Photo for every room on floor 3 |
+| `public/rooms/default.jpg` | Photo for every other room |
+
+When a file is missing, a neutral placeholder is shown instead (a plain teal panel, a bed icon), so nothing pretends to be an official photo. *Settings → System* shows which files are present. Use only images the hotel owns or has the right to use.
+
+The repository currently includes the logo, one exterior photo, one lobby photo and one standard-room photo taken from the hotel's public website (albahotels.com.tr). The room photo is used as an illustrative default for every room; room numbers are not mapped to real room types. Confirm with the hotel that these images may be used before sharing the app outside the team.
+
+To change the colours, edit `--color-primary`, `--color-primary-hover`, `--color-accent`, `--color-accent-strong` and `--color-accent-tint` in `src/app/globals.css`.
 
 ## Notes and limitations
 

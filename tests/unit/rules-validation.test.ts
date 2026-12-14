@@ -130,7 +130,7 @@ describe("utilities", () => {
     const prev = previousRange(r);
     expect(prev.to.getTime()).toBe(r.from.getTime() - 1);
     expect(parseDateInput("2026-02-30")).toBeNull();
-    expect(formatHours(26)).toBe("1d 2h");
-    expect(formatHours(0.5)).toBe("30m");
+    expect(formatHours(26)).toBe("1 g 2 sa");
+    expect(formatHours(0.5)).toBe("30 dk");
   });
 });

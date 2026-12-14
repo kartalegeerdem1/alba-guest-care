@@ -1,6 +1,6 @@
 /** Domain errors thrown by services and translated into user messages by actions. */
 export class NotFoundError extends Error {
-  constructor(message = "The requested record was not found.") {
+  constructor(message = "İstenen kayıt bulunamadı.") {
     super(message);
     this.name = "NotFoundError";
   }
@@ -26,5 +26,5 @@ export function toActionError(err: unknown): { ok: false; error: string; fieldEr
     return { ok: false, error: err.message };
   }
   console.error(err);
-  return { ok: false, error: "Something went wrong while saving. Please try again." };
+  return { ok: false, error: "Kaydedilirken bir sorun oluştu. Lütfen tekrar deneyin." };
 }

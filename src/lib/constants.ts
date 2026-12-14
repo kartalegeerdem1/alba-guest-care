@@ -7,19 +7,19 @@
 export const ROLES = ["SUPERVISOR", "FRONT_OFFICE", "HOUSEKEEPING"] as const;
 export type Role = (typeof ROLES)[number];
 export const ROLE_LABELS: Record<Role, string> = {
-  SUPERVISOR: "Front Office Supervisor",
-  FRONT_OFFICE: "Front Office",
-  HOUSEKEEPING: "Housekeeping",
+  SUPERVISOR: "Ön Büro Şefi",
+  FRONT_OFFICE: "Ön Büro",
+  HOUSEKEEPING: "Kat Hizmetleri",
 };
 
 export const STATUSES = ["NEW", "IN_PROGRESS", "PENDING", "RESOLVED", "CLOSED"] as const;
 export type Status = (typeof STATUSES)[number];
 export const STATUS_LABELS: Record<Status, string> = {
-  NEW: "New",
-  IN_PROGRESS: "In Progress",
-  PENDING: "Pending",
-  RESOLVED: "Resolved",
-  CLOSED: "Closed",
+  NEW: "Yeni",
+  IN_PROGRESS: "İşlemde",
+  PENDING: "Beklemede",
+  RESOLVED: "Çözüldü",
+  CLOSED: "Kapatıldı",
 };
 /** Statuses that count as "open" (still require work). */
 export const OPEN_STATUSES: Status[] = ["NEW", "IN_PROGRESS", "PENDING"];
@@ -29,10 +29,10 @@ export const DONE_STATUSES: Status[] = ["RESOLVED", "CLOSED"];
 export const PRIORITIES = ["LOW", "MEDIUM", "HIGH", "URGENT"] as const;
 export type Priority = (typeof PRIORITIES)[number];
 export const PRIORITY_LABELS: Record<Priority, string> = {
-  LOW: "Low",
-  MEDIUM: "Medium",
-  HIGH: "High",
-  URGENT: "Urgent",
+  LOW: "Düşük",
+  MEDIUM: "Orta",
+  HIGH: "Yüksek",
+  URGENT: "Acil",
 };
 /** Ordinal rank used for sorting and for detecting priority increases. */
 export const PRIORITY_RANK: Record<Priority, number> = { LOW: 1, MEDIUM: 2, HIGH: 3, URGENT: 4 };
@@ -55,13 +55,13 @@ export const SOURCES = [
 ] as const;
 export type Source = (typeof SOURCES)[number];
 export const SOURCE_LABELS: Record<Source, string> = {
-  FRONT_DESK: "Front Desk (in person)",
-  PHONE: "Phone",
-  EMAIL: "Email",
-  IN_ROOM_CALL: "In-room call",
-  GUEST_SURVEY: "Guest survey",
-  ONLINE_REVIEW: "Online review",
-  STAFF_OBSERVATION: "Staff observation",
+  FRONT_DESK: "Resepsiyon (yüz yüze)",
+  PHONE: "Telefon",
+  EMAIL: "E-posta",
+  IN_ROOM_CALL: "Oda telefonu",
+  GUEST_SURVEY: "Misafir anketi",
+  ONLINE_REVIEW: "Çevrim içi yorum",
+  STAFF_OBSERVATION: "Personel gözlemi",
 };
 
 export const HISTORY_ACTIONS = [
@@ -88,14 +88,14 @@ export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
 /** Default categories required by the specification (configurable in Settings). */
 export const DEFAULT_CATEGORIES = [
-  "Room Cleanliness",
-  "Maintenance",
-  "Noise",
-  "Staff Behaviour",
-  "Food and Breakfast",
-  "Room Facilities",
-  "Service Quality",
-  "Other",
+  "Oda Temizliği",
+  "Bakım / Arıza",
+  "Gürültü",
+  "Personel Davranışı",
+  "Yemek ve Kahvaltı",
+  "Oda Olanakları",
+  "Hizmet Kalitesi",
+  "Diğer",
 ] as const;
 
 /** Setting keys stored in the Setting table. */

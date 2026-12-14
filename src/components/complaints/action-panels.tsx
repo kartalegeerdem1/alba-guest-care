@@ -35,33 +35,33 @@ export function StatusPanel({ id, current, transitions, resolutionNotes }: { id:
   useEffect(() => setNext(transitionKey.split(",")[0] ?? ""), [transitionKey]);
 
   if (transitions.length === 0) {
-    return <p className="text-xs text-muted">No further status changes are available to your role from “{STATUS_LABELS[current]}”.</p>;
+    return <p className="text-xs text-muted">“{STATUS_LABELS[current]}” durumundan rolünüzün yapabileceği başka bir durum değişikliği yok.</p>;
   }
   const needsNotes = next === "RESOLVED";
   const err = state.ok ? {} : (state.fieldErrors ?? {});
   return (
     <form ref={formRef} onSubmit={onSubmit} className="space-y-3">
       <Feedback state={state} />
-      <Field label="Move to" htmlFor="status">
+      <Field label="Yeni durum" htmlFor="status">
         <NativeSelect id="status" name="status" value={next} onChange={(e) => setNext(e.target.value)}>
           {transitions.map((s) => (
             <option key={s} value={s}>
-              {s === "IN_PROGRESS" && (current === "RESOLVED" || current === "CLOSED") ? "Re-open (In Progress)" : s === "PENDING" ? "Pending — further action needed" : s === "RESOLVED" ? "Resolved — task completed" : STATUS_LABELS[s]}
+              {s === "IN_PROGRESS" && (current === "RESOLVED" || current === "CLOSED") ? "Yeniden aç (İşlemde)" : s === "PENDING" ? "Beklemede — ek işlem gerekiyor" : s === "RESOLVED" ? "Çözüldü — iş tamamlandı" : STATUS_LABELS[s]}
             </option>
           ))}
         </NativeSelect>
       </Field>
       {needsNotes ? (
-        <Field label="Resolution notes *" htmlFor="resolutionNotes" error={err.resolutionNotes} hint="Required to resolve: what was done?">
+        <Field label="Çözüm notu *" htmlFor="resolutionNotes" error={err.resolutionNotes} hint="Çözmek için zorunlu: ne yapıldı?">
           <Textarea id="resolutionNotes" name="resolutionNotes" rows={3} defaultValue={resolutionNotes ?? ""} aria-invalid={!!err.resolutionNotes} />
         </Field>
       ) : (
-        <Field label="Comment" htmlFor="status-note" hint="Optional — saved in the history">
-          <Input id="status-note" name="note" maxLength={1000} placeholder={next === "PENDING" ? "e.g. waiting for spare part" : ""} />
+        <Field label="Açıklama" htmlFor="status-note" hint="İsteğe bağlı — geçmişe kaydedilir">
+          <Input id="status-note" name="note" maxLength={1000} placeholder={next === "PENDING" ? "örn. yedek parça bekleniyor" : ""} />
         </Field>
       )}
-      <SubmitButton size="sm" className="w-full" pendingText="Updating…" pending={pending}>
-        Update status
+      <SubmitButton size="sm" className="w-full" pendingText="Güncelleniyor…" pending={pending}>
+        Durumu güncelle
       </SubmitButton>
     </form>
   );
@@ -73,7 +73,7 @@ export function PriorityPanel({ id, priority }: { id: number; priority: string }
     <form onSubmit={onSubmit} className="space-y-3">
       <Feedback state={state} />
       <div className="flex gap-2">
-        <NativeSelect name="priority" defaultValue={priority} aria-label="Priority" key={priority}>
+        <NativeSelect name="priority" defaultValue={priority} aria-label="Öncelik" key={priority}>
           {PRIORITIES.map((p) => (
             <option key={p} value={p}>
               {PRIORITY_LABELS[p]}
@@ -81,7 +81,7 @@ export function PriorityPanel({ id, priority }: { id: number; priority: string }
           ))}
         </NativeSelect>
         <SubmitButton size="sm" variant="outline" className="h-9" pending={pending}>
-          Save
+          Kaydet
         </SubmitButton>
       </div>
     </form>
@@ -102,7 +102,7 @@ export function AssignmentPanel({ id, departmentId, assigneeId, departments, emp
   return (
     <form onSubmit={onSubmit} className="space-y-3">
       <Feedback state={state} />
-      <Field label="Department" htmlFor="departmentId" error={err.departmentId}>
+      <Field label="Departman" htmlFor="departmentId" error={err.departmentId}>
         <NativeSelect
           id="departmentId"
           name="departmentId"
@@ -112,7 +112,7 @@ export function AssignmentPanel({ id, departmentId, assigneeId, departments, emp
             setAssignee("");
           }}
         >
-          <option value="">Unassigned</option>
+          <option value="">Atanmamış</option>
           {departments.map((d) => (
             <option key={d.id} value={d.id}>
               {d.name}
@@ -120,9 +120,9 @@ export function AssignmentPanel({ id, departmentId, assigneeId, departments, emp
           ))}
         </NativeSelect>
       </Field>
-      <Field label="Employee" htmlFor="assigneeId" error={err.assigneeId}>
+      <Field label="Personel" htmlFor="assigneeId" error={err.assigneeId}>
         <NativeSelect id="assigneeId" name="assigneeId" value={assignee} onChange={(e) => setAssignee(e.target.value)}>
-          <option value="">No specific employee</option>
+          <option value="">Belirli bir personel yok</option>
           {list.map((u) => (
             <option key={u.id} value={u.id}>
               {u.name}
@@ -130,8 +130,8 @@ export function AssignmentPanel({ id, departmentId, assigneeId, departments, emp
           ))}
         </NativeSelect>
       </Field>
-      <SubmitButton size="sm" variant="outline" className="w-full" pendingText="Saving…" pending={pending}>
-        Save assignment
+      <SubmitButton size="sm" variant="outline" className="w-full" pendingText="Kaydediliyor…" pending={pending}>
+        Atamayı kaydet
       </SubmitButton>
     </form>
   );
@@ -143,11 +143,11 @@ export function ResolutionNotesPanel({ id, notes }: { id: number; notes: string 
   return (
     <form action={action} className="space-y-3">
       <Feedback state={state} />
-      <Field label="Resolution notes" htmlFor="rn" error={err.resolutionNotes}>
-        <Textarea id="rn" name="resolutionNotes" rows={3} defaultValue={notes ?? ""} key={notes ?? ""} placeholder="Actions taken, parts replaced, guest response…" />
+      <Field label="Çözüm notu" htmlFor="rn" error={err.resolutionNotes}>
+        <Textarea id="rn" name="resolutionNotes" rows={3} defaultValue={notes ?? ""} key={notes ?? ""} placeholder="Yapılan işlemler, değişen parçalar, misafirin tepkisi…" />
       </Field>
-      <SubmitButton size="sm" variant="outline" className="w-full" pendingText="Saving…">
-        Save notes
+      <SubmitButton size="sm" variant="outline" className="w-full" pendingText="Kaydediliyor…">
+        Notu kaydet
       </SubmitButton>
     </form>
   );
@@ -163,10 +163,10 @@ export function ProgressNotePanel({ id }: { id: number }) {
   return (
     <form ref={ref} action={action} className="space-y-2">
       <Feedback state={state} />
-      <Textarea name="note" rows={2} placeholder="Add an internal progress note…" aria-label="Progress note" aria-invalid={!!err.note} maxLength={1000} />
+      <Textarea name="note" rows={2} placeholder="İç not ekleyin…" aria-label="İlerleme notu" aria-invalid={!!err.note} maxLength={1000} />
       <div className="flex justify-end">
-        <SubmitButton size="sm" variant="outline" pendingText="Adding…">
-          Add note
+        <SubmitButton size="sm" variant="outline" pendingText="Ekleniyor…">
+          Not ekle
         </SubmitButton>
       </div>
     </form>
@@ -179,26 +179,26 @@ export function DeleteComplaintButton({ id, code }: { id: number; code: string }
     <Dialog>
       <DialogTrigger asChild>
         <Button variant="outline" className="text-danger hover:bg-danger-tint">
-          <Trash2 /> Delete
+          <Trash2 /> Sil
         </Button>
       </DialogTrigger>
-      <DialogContent title={`Delete ${code}?`} description="This permanently removes the complaint. History entries are kept in the audit trail; notifications remain but lose their link.">
+      <DialogContent title={`${code} silinsin mi?`} description="Şikâyet kalıcı olarak silinir. Geçmiş kayıtları denetim izinde saklanır; bildirimler kalır ancak bağlantıları kaldırılır.">
         <form action={action} className="space-y-4">
           <Feedback state={state} />
-          <Field label="Reason (optional)" htmlFor="reason">
-            <Input id="reason" name="reason" placeholder="e.g. duplicate entry" maxLength={500} />
+          <Field label="Neden (isteğe bağlı)" htmlFor="reason">
+            <Input id="reason" name="reason" placeholder="örn. mükerrer kayıt" maxLength={500} />
           </Field>
-          <Field label="Type DELETE to confirm" htmlFor="confirm">
+          <Field label="Onaylamak için SİL yazın" htmlFor="confirm">
             <Input id="confirm" name="confirm" autoComplete="off" required />
           </Field>
           <div className="flex justify-end gap-2">
             <DialogClose asChild>
               <Button type="button" variant="outline">
-                Cancel
+                Vazgeç
               </Button>
             </DialogClose>
-            <SubmitButton variant="danger" pendingText="Deleting…">
-              Delete complaint
+            <SubmitButton variant="danger" pendingText="Siliniyor…">
+              Şikâyeti sil
             </SubmitButton>
           </div>
         </form>

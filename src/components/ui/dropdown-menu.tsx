@@ -23,7 +23,7 @@ export function DropdownMenuItem({ className, ...props }: React.ComponentProps<t
   return (
     <Menu.Item
       className={cn(
-        "flex cursor-pointer select-none items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-ink-soft outline-none data-[highlighted]:bg-gold-tint/70 data-[highlighted]:text-ink [&_svg]:size-4 [&_svg]:text-muted",
+        "flex cursor-pointer select-none items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-ink-soft outline-none data-[highlighted]:bg-accent-tint/70 data-[highlighted]:text-ink [&_svg]:size-4 [&_svg]:text-muted",
         className,
       )}
       {...props}

@@ -14,25 +14,36 @@ type Entry = {
 };
 
 const META: Record<string, { icon: typeof CircleDot; label: string; tone: string }> = {
-  CREATED: { icon: FilePlus2, label: "Complaint registered", tone: "bg-info-tint text-info" },
-  UPDATED: { icon: Pencil, label: "Details edited", tone: "bg-subtle text-ink-soft" },
-  STATUS_CHANGED: { icon: CircleDot, label: "Status changed", tone: "bg-warning-tint text-warning" },
-  PRIORITY_CHANGED: { icon: Flag, label: "Priority changed", tone: "bg-danger-tint text-danger" },
-  DEPARTMENT_ASSIGNED: { icon: Users, label: "Department assigned", tone: "bg-gold-tint text-gold-strong" },
-  EMPLOYEE_ASSIGNED: { icon: UserRound, label: "Employee assigned", tone: "bg-gold-tint text-gold-strong" },
-  NOTE_ADDED: { icon: MessageSquareText, label: "Note", tone: "bg-subtle text-ink-soft" },
-  RESOLVED: { icon: CheckCircle2, label: "Resolved", tone: "bg-success-tint text-success" },
-  DELETED: { icon: Trash2, label: "Deleted", tone: "bg-danger-tint text-danger" },
+  CREATED: { icon: FilePlus2, label: "Şikâyet kaydedildi", tone: "bg-info-tint text-info" },
+  UPDATED: { icon: Pencil, label: "Ayrıntılar düzenlendi", tone: "bg-subtle text-ink-soft" },
+  STATUS_CHANGED: { icon: CircleDot, label: "Durum değişti", tone: "bg-warning-tint text-warning" },
+  PRIORITY_CHANGED: { icon: Flag, label: "Öncelik değişti", tone: "bg-danger-tint text-danger" },
+  DEPARTMENT_ASSIGNED: { icon: Users, label: "Departman atandı", tone: "bg-accent-tint text-accent-strong" },
+  EMPLOYEE_ASSIGNED: { icon: UserRound, label: "Personel atandı", tone: "bg-accent-tint text-accent-strong" },
+  NOTE_ADDED: { icon: MessageSquareText, label: "Not", tone: "bg-subtle text-ink-soft" },
+  RESOLVED: { icon: CheckCircle2, label: "Çözüldü", tone: "bg-success-tint text-success" },
+  DELETED: { icon: Trash2, label: "Silindi", tone: "bg-danger-tint text-danger" },
+};
+
+/** Field names stored by older (English) versions of the app. */
+const FIELD_LABELS: Record<string, string> = {
+  "Guest name": "Misafir adı",
+  "Room number": "Oda numarası",
+  Description: "Açıklama",
+  Source: "Kaynak",
+  "Reported at": "Bildirim zamanı",
+  Category: "Kategori",
 };
 
 export function HistoryTimeline({ entries }: { entries: Entry[] }) {
-  if (entries.length === 0) return <p className="text-sm text-muted">No history yet.</p>;
+  if (entries.length === 0) return <p className="text-sm text-muted">Henüz geçmiş kaydı yok.</p>;
   return (
     <ol className="relative space-y-5 before:absolute before:bottom-2 before:left-[15px] before:top-2 before:w-px before:bg-line">
       {entries.map((e) => {
         const meta = META[e.action] ?? META.UPDATED;
         const Icon = meta.icon;
-        const label = e.action === "NOTE_ADDED" && e.field === "resolutionNotes" ? "Resolution notes updated" : e.action === "UPDATED" && e.field ? `${e.field} edited` : meta.label;
+        const label = e.action === "NOTE_ADDED" && e.field === "resolutionNotes" ? "Çözüm notu güncellendi" : e.action === "UPDATED" && e.field ? `${FIELD_LABELS[e.field] ?? e.field} düzenlendi` : meta.label;
+        const longText = e.field === "resolutionNotes" || e.field === "Description" || e.field === "Açıklama";
         return (
           <li key={e.id} className="relative flex gap-3">
             <span className={`relative z-10 grid size-8 shrink-0 place-items-center rounded-full ring-4 ring-surface ${meta.tone}`}>
@@ -44,16 +55,16 @@ export function HistoryTimeline({ entries }: { entries: Entry[] }) {
                 <time className="text-xs text-faint">{formatDateTime(e.createdAt)}</time>
               </div>
               <p className="text-xs text-muted">
-                by {e.actor.name} · {ROLE_LABELS[e.actor.role as Role] ?? e.actor.role}
+                {e.actor.name} · {ROLE_LABELS[e.actor.role as Role] ?? e.actor.role}
               </p>
-              {(e.oldValue || e.newValue) && e.field !== "resolutionNotes" && e.field !== "Description" ? (
+              {(e.oldValue || e.newValue) && !longText ? (
                 <p className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs">
                   <span className="rounded bg-subtle px-1.5 py-0.5 text-muted line-through decoration-faint">{e.oldValue ?? "—"}</span>
                   <ArrowRight className="size-3 text-faint" />
-                  <span className="rounded bg-gold-tint px-1.5 py-0.5 font-medium text-ink">{e.newValue ?? "—"}</span>
+                  <span className="rounded bg-accent-tint px-1.5 py-0.5 font-medium text-ink">{e.newValue ?? "—"}</span>
                 </p>
               ) : null}
-              {(e.field === "resolutionNotes" || e.field === "Description") && e.newValue ? (
+              {longText && e.newValue ? (
                 <p className="mt-1.5 whitespace-pre-line rounded-lg border border-line bg-subtle px-3 py-2 text-xs text-ink-soft">{e.newValue}</p>
               ) : null}
               {e.note ? <p className="mt-1.5 whitespace-pre-line rounded-lg border border-line bg-subtle px-3 py-2 text-xs text-ink-soft">{e.note}</p> : null}

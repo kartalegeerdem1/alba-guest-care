@@ -29,7 +29,7 @@ const formValues = (fd: FormData) => Object.fromEntries([...fd.entries()].filter
 export async function createComplaintAction(_prev: FormState, fd: FormData): Promise<FormState> {
   const values = formValues(fd);
   const parsed = complaintCreateSchema.safeParse(values);
-  if (!parsed.success) return { ok: false, error: "Please correct the highlighted fields.", fieldErrors: fieldErrors(parsed.error), values };
+  if (!parsed.success) return { ok: false, error: "Lütfen işaretli alanları düzeltin.", fieldErrors: fieldErrors(parsed.error), values };
   let id: number;
   try {
     const actor = await requireActor();
@@ -44,7 +44,7 @@ export async function createComplaintAction(_prev: FormState, fd: FormData): Pro
 export async function updateComplaintAction(id: number, _prev: FormState, fd: FormData): Promise<FormState> {
   const values = formValues(fd);
   const parsed = complaintUpdateSchema.safeParse(values);
-  if (!parsed.success) return { ok: false, error: "Please correct the highlighted fields.", fieldErrors: fieldErrors(parsed.error), values };
+  if (!parsed.success) return { ok: false, error: "Lütfen işaretli alanları düzeltin.", fieldErrors: fieldErrors(parsed.error), values };
   try {
     const actor = await requireActor();
     await updateComplaintDetails(actor, id, parsed.data);
@@ -57,7 +57,7 @@ export async function updateComplaintAction(id: number, _prev: FormState, fd: Fo
 
 export async function assignAction(id: number, _prev: ActionResult, fd: FormData): Promise<ActionResult> {
   const parsed = assignmentSchema.safeParse(formValues(fd));
-  if (!parsed.success) return { ok: false, error: "Invalid assignment.", fieldErrors: fieldErrors(parsed.error) };
+  if (!parsed.success) return { ok: false, error: "Geçersiz atama.", fieldErrors: fieldErrors(parsed.error) };
   try {
     const actor = await requireActor();
     await assignComplaint(actor, id, parsed.data.departmentId, parsed.data.assigneeId);
@@ -65,12 +65,12 @@ export async function assignAction(id: number, _prev: ActionResult, fd: FormData
     return toActionError(err);
   }
   revalidateAll();
-  return { ok: true, message: "Assignment saved." };
+  return { ok: true, message: "Atama kaydedildi." };
 }
 
 export async function priorityAction(id: number, _prev: ActionResult, fd: FormData): Promise<ActionResult> {
   const parsed = prioritySchema.safeParse(formValues(fd));
-  if (!parsed.success) return { ok: false, error: "Choose a valid priority." };
+  if (!parsed.success) return { ok: false, error: "Geçerli bir öncelik seçin." };
   try {
     const actor = await requireActor();
     await changePriority(actor, id, parsed.data.priority);
@@ -78,12 +78,12 @@ export async function priorityAction(id: number, _prev: ActionResult, fd: FormDa
     return toActionError(err);
   }
   revalidateAll();
-  return { ok: true, message: "Priority updated." };
+  return { ok: true, message: "Öncelik güncellendi." };
 }
 
 export async function statusAction(id: number, _prev: ActionResult, fd: FormData): Promise<ActionResult> {
   const parsed = statusUpdateSchema.safeParse(formValues(fd));
-  if (!parsed.success) return { ok: false, error: "Invalid status update.", fieldErrors: fieldErrors(parsed.error) };
+  if (!parsed.success) return { ok: false, error: "Geçersiz durum güncellemesi.", fieldErrors: fieldErrors(parsed.error) };
   try {
     const actor = await requireActor();
     await changeStatus(actor, id, parsed.data);
@@ -91,7 +91,7 @@ export async function statusAction(id: number, _prev: ActionResult, fd: FormData
     return toActionError(err);
   }
   revalidateAll();
-  return { ok: true, message: "Status updated." };
+  return { ok: true, message: "Durum güncellendi." };
 }
 
 export async function resolutionNotesAction(id: number, _prev: ActionResult, fd: FormData): Promise<ActionResult> {
@@ -104,7 +104,7 @@ export async function resolutionNotesAction(id: number, _prev: ActionResult, fd:
     return toActionError(err);
   }
   revalidateAll();
-  return { ok: true, message: "Resolution notes saved." };
+  return { ok: true, message: "Çözüm notu kaydedildi." };
 }
 
 export async function progressNoteAction(id: number, _prev: ActionResult, fd: FormData): Promise<ActionResult> {
@@ -117,7 +117,7 @@ export async function progressNoteAction(id: number, _prev: ActionResult, fd: Fo
     return toActionError(err);
   }
   revalidateAll();
-  return { ok: true, message: "Note added to history." };
+  return { ok: true, message: "Not geçmişe eklendi." };
 }
 
 export async function deleteComplaintAction(id: number, _prev: ActionResult, fd: FormData): Promise<ActionResult> {
@@ -126,7 +126,7 @@ export async function deleteComplaintAction(id: number, _prev: ActionResult, fd:
   let code: string;
   try {
     const actor = await requireActor();
-    if (confirm !== "DELETE") return { ok: false, error: "Type DELETE to confirm." };
+    if (confirm.trim().toLocaleUpperCase("tr-TR") !== "SİL") return { ok: false, error: "Onaylamak için SİL yazın." };
     code = (await deleteComplaint(actor, id, reason)).code;
   } catch (err) {
     return toActionError(err);

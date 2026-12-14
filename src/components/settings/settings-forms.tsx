@@ -48,9 +48,9 @@ function FormDialog({ trigger, title, description, action, children }: { trigger
           {children(errs(state))}
           <div className="flex justify-end gap-2 pt-2">
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
-              Cancel
+              Vazgeç
             </Button>
-            <SubmitButton pendingText="Saving…">Save</SubmitButton>
+            <SubmitButton pendingText="Kaydediliyor…">Kaydet</SubmitButton>
           </div>
         </form>
       </DialogContent>
@@ -66,13 +66,13 @@ function UserFields({ e, user, departments, isNew }: { e: Record<string, string>
     <>
       {user ? <input type="hidden" name="id" value={user.id} /> : null}
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Full name" htmlFor="u-name" error={e.name}>
+        <Field label="Ad soyad" htmlFor="u-name" error={e.name}>
           <Input id="u-name" name="name" defaultValue={user?.name} />
         </Field>
-        <Field label="Email" htmlFor="u-email" error={e.email}>
+        <Field label="E-posta" htmlFor="u-email" error={e.email}>
           <Input id="u-email" name="email" type="email" defaultValue={user?.email} />
         </Field>
-        <Field label="Role" htmlFor="u-role" error={e.role}>
+        <Field label="Rol" htmlFor="u-role" error={e.role}>
           <NativeSelect id="u-role" name="role" defaultValue={user?.role ?? "FRONT_OFFICE"}>
             {ROLES.map((r) => (
               <option key={r} value={r}>
@@ -81,9 +81,9 @@ function UserFields({ e, user, departments, isNew }: { e: Record<string, string>
             ))}
           </NativeSelect>
         </Field>
-        <Field label="Department" htmlFor="u-dept" error={e.departmentId}>
+        <Field label="Departman" htmlFor="u-dept" error={e.departmentId}>
           <NativeSelect id="u-dept" name="departmentId" defaultValue={user?.departmentId ?? ""}>
-            <option value="">None</option>
+            <option value="">Yok</option>
             {departments.map((d) => (
               <option key={d.id} value={d.id}>
                 {d.name}
@@ -91,16 +91,16 @@ function UserFields({ e, user, departments, isNew }: { e: Record<string, string>
             ))}
           </NativeSelect>
         </Field>
-        <Field label="Job title" htmlFor="u-title" error={e.jobTitle}>
+        <Field label="Unvan" htmlFor="u-title" error={e.jobTitle}>
           <Input id="u-title" name="jobTitle" defaultValue={user?.jobTitle ?? ""} />
         </Field>
-        <Field label={isNew ? "Password" : "New password"} htmlFor="u-pw" error={e.password} hint={isNew ? "Min. 8 characters with a letter and a digit." : "Leave empty to keep the current password."}>
+        <Field label={isNew ? "Şifre" : "Yeni şifre"} htmlFor="u-pw" error={e.password} hint={isNew ? "En az 8 karakter; en az bir harf ve bir rakam." : "Mevcut şifreyi korumak için boş bırakın."}>
           <Input id="u-pw" name="password" type="password" autoComplete="new-password" />
         </Field>
       </div>
       {!isNew ? (
         <label className="flex items-center gap-2 text-sm text-ink-soft">
-          <input type="checkbox" name="active" defaultChecked={user?.active} className="accent-[var(--color-navy)]" /> Account active (inactive users cannot sign in)
+          <input type="checkbox" name="active" defaultChecked={user?.active} className="accent-[var(--color-primary)]" /> Hesap aktif (pasif kullanıcılar giriş yapamaz)
         </label>
       ) : null}
     </>
@@ -109,7 +109,7 @@ function UserFields({ e, user, departments, isNew }: { e: Record<string, string>
 
 export function AddUserButton({ departments }: { departments: Dept[] }) {
   return (
-    <FormDialog trigger={<Button variant="gold" size="sm"><Plus /> Add employee</Button>} title="Add employee" description="Create a staff account." action={createUserAction}>
+    <FormDialog trigger={<Button variant="accent" size="sm"><Plus /> Personel ekle</Button>} title="Personel ekle" description="Yeni bir personel hesabı oluşturun." action={createUserAction}>
       {(e) => <UserFields e={e} departments={departments} isNew />}
     </FormDialog>
   );
@@ -117,7 +117,7 @@ export function AddUserButton({ departments }: { departments: Dept[] }) {
 
 export function EditUserButton({ user, departments }: { user: UserRow; departments: Dept[] }) {
   return (
-    <FormDialog trigger={<Button variant="ghost" size="sm" aria-label={`Edit ${user.name}`}><Pencil /> Edit</Button>} title={`Edit ${user.name}`} action={updateUserAction}>
+    <FormDialog trigger={<Button variant="ghost" size="sm" aria-label={`${user.name} düzenle`}><Pencil /> Düzenle</Button>} title={`${user.name} düzenle`} action={updateUserAction}>
       {(e) => <UserFields e={e} user={user} departments={departments} isNew={false} />}
     </FormDialog>
   );
@@ -127,27 +127,27 @@ type DeptRow = { id: number; name: string; code: string; description: string | n
 export function DepartmentDialog({ dept }: { dept?: DeptRow }) {
   return (
     <FormDialog
-      trigger={dept ? <Button variant="ghost" size="sm" aria-label={`Edit ${dept.name}`}><Pencil /> Edit</Button> : <Button variant="gold" size="sm"><Plus /> Add department</Button>}
-      title={dept ? `Edit ${dept.name}` : "Add department"}
+      trigger={dept ? <Button variant="ghost" size="sm" aria-label={`${dept.name} düzenle`}><Pencil /> Düzenle</Button> : <Button variant="accent" size="sm"><Plus /> Departman ekle</Button>}
+      title={dept ? `${dept.name} düzenle` : "Departman ekle"}
       action={saveDepartmentAction}
     >
       {(e) => (
         <>
           {dept ? <input type="hidden" name="id" value={dept.id} /> : null}
           <div className="grid gap-4 sm:grid-cols-[1fr_120px]">
-            <Field label="Name" htmlFor="d-name" error={e.name}>
+            <Field label="Ad" htmlFor="d-name" error={e.name}>
               <Input id="d-name" name="name" defaultValue={dept?.name} />
             </Field>
-            <Field label="Code" htmlFor="d-code" error={e.code}>
+            <Field label="Kod" htmlFor="d-code" error={e.code}>
               <Input id="d-code" name="code" defaultValue={dept?.code} maxLength={6} />
             </Field>
           </div>
-          <Field label="Description" htmlFor="d-desc" error={e.description}>
+          <Field label="Açıklama" htmlFor="d-desc" error={e.description}>
             <Input id="d-desc" name="description" defaultValue={dept?.description ?? ""} />
           </Field>
           <input type="hidden" name="active" value="false" />
           <label className="flex items-center gap-2 text-sm text-ink-soft">
-            <input type="checkbox" name="active" value="true" defaultChecked={dept?.active ?? true} className="accent-[var(--color-navy)]" /> Active (can receive complaints)
+            <input type="checkbox" name="active" value="true" defaultChecked={dept?.active ?? true} className="accent-[var(--color-primary)]" /> Aktif (şikâyet atanabilir)
           </label>
         </>
       )}
@@ -159,22 +159,22 @@ type CatRow = { id: number; name: string; description: string | null; active: bo
 export function CategoryDialog({ cat }: { cat?: CatRow }) {
   return (
     <FormDialog
-      trigger={cat ? <Button variant="ghost" size="sm" aria-label={`Edit ${cat.name}`}><Pencil /> Edit</Button> : <Button variant="gold" size="sm"><Plus /> Add category</Button>}
-      title={cat ? `Edit ${cat.name}` : "Add category"}
+      trigger={cat ? <Button variant="ghost" size="sm" aria-label={`${cat.name} düzenle`}><Pencil /> Düzenle</Button> : <Button variant="accent" size="sm"><Plus /> Kategori ekle</Button>}
+      title={cat ? `${cat.name} düzenle` : "Kategori ekle"}
       action={saveCategoryAction}
     >
       {(e) => (
         <>
           {cat ? <input type="hidden" name="id" value={cat.id} /> : null}
-          <Field label="Name" htmlFor="c-name" error={e.name}>
+          <Field label="Ad" htmlFor="c-name" error={e.name}>
             <Input id="c-name" name="name" defaultValue={cat?.name} />
           </Field>
-          <Field label="Description" htmlFor="c-desc" error={e.description}>
+          <Field label="Açıklama" htmlFor="c-desc" error={e.description}>
             <Input id="c-desc" name="description" defaultValue={cat?.description ?? ""} />
           </Field>
           <input type="hidden" name="active" value="false" />
           <label className="flex items-center gap-2 text-sm text-ink-soft">
-            <input type="checkbox" name="active" value="true" defaultChecked={cat?.active ?? true} className="accent-[var(--color-navy)]" /> Active (available for new complaints)
+            <input type="checkbox" name="active" value="true" defaultChecked={cat?.active ?? true} className="accent-[var(--color-primary)]" /> Aktif (yeni şikâyetlerde seçilebilir)
           </label>
         </>
       )}
@@ -188,12 +188,12 @@ export function DeleteRowButton({ id, kind, name }: { id: number; kind: "departm
     <form
       action={action}
       onSubmit={(e) => {
-        if (!confirm(`Delete ${kind} "${name}"? This cannot be undone.`)) e.preventDefault();
+        if (!confirm(`${kind === "department" ? "Departman" : "Kategori"} "${name}" silinsin mi? Bu işlem geri alınamaz.`)) e.preventDefault();
       }}
       className="inline-flex flex-col items-end"
     >
       <input type="hidden" name="id" value={id} />
-      <Button type="submit" variant="ghost" size="sm" className="text-danger" aria-label={`Delete ${name}`}>
+      <Button type="submit" variant="ghost" size="sm" className="text-danger" aria-label={`${name} sil`}>
         <Trash2 />
       </Button>
       {!state.ok ? <p className="max-w-64 text-right text-xs text-danger" role="alert">{state.error}</p> : null}
@@ -209,13 +209,13 @@ export function TargetsForm({ targets }: { targets: Record<string, number> }) {
       <Feedback state={state} />
       <div className="grid gap-4 sm:grid-cols-4">
         {PRIORITIES.map((p) => (
-          <Field key={p} label={`${PRIORITY_LABELS[p]} (hours)`} htmlFor={`t-${p}`} error={e[p]}>
+          <Field key={p} label={`${PRIORITY_LABELS[p]} (saat)`} htmlFor={`t-${p}`} error={e[p]}>
             <Input id={`t-${p}`} name={p} type="number" step="0.25" min="0.25" max="720" defaultValue={targets[p]} />
           </Field>
         ))}
       </div>
       <div className="flex justify-end">
-        <SubmitButton pendingText="Saving…">Save targets</SubmitButton>
+        <SubmitButton pendingText="Kaydediliyor…">Hedefleri kaydet</SubmitButton>
       </div>
     </form>
   );
@@ -228,21 +228,21 @@ export function RecurringForm({ cfg }: { cfg: { windowDays: number; categoryThre
     <form action={action} className="space-y-4" noValidate>
       <Feedback state={state} />
       <div className="grid gap-4 sm:grid-cols-4">
-        <Field label="Dashboard window (days)" htmlFor="r-w" error={e.windowDays}>
+        <Field label="Analiz penceresi (gün)" htmlFor="r-w" error={e.windowDays}>
           <Input id="r-w" name="windowDays" type="number" min={7} max={365} defaultValue={cfg.windowDays} />
         </Field>
-        <Field label="Category threshold" htmlFor="r-c" error={e.categoryThreshold}>
+        <Field label="Kategori eşiği" htmlFor="r-c" error={e.categoryThreshold}>
           <Input id="r-c" name="categoryThreshold" type="number" min={2} max={100} defaultValue={cfg.categoryThreshold} />
         </Field>
-        <Field label="Same-room threshold" htmlFor="r-r" error={e.roomThreshold}>
+        <Field label="Aynı oda eşiği" htmlFor="r-r" error={e.roomThreshold}>
           <Input id="r-r" name="roomThreshold" type="number" min={2} max={20} defaultValue={cfg.roomThreshold} />
         </Field>
-        <Field label="Issue keyword threshold" htmlFor="r-i" error={e.issueThreshold}>
+        <Field label="Anahtar kelime eşiği" htmlFor="r-i" error={e.issueThreshold}>
           <Input id="r-i" name="issueThreshold" type="number" min={2} max={100} defaultValue={cfg.issueThreshold} />
         </Field>
       </div>
       <div className="flex justify-end">
-        <SubmitButton pendingText="Saving…">Save thresholds</SubmitButton>
+        <SubmitButton pendingText="Kaydediliyor…">Eşikleri kaydet</SubmitButton>
       </div>
     </form>
   );
@@ -258,16 +258,16 @@ export function PasswordForm() {
   return (
     <form ref={ref} action={action} className="max-w-md space-y-4" noValidate>
       <Feedback state={state} />
-      <Field label="Current password" htmlFor="p-cur" error={e.currentPassword}>
+      <Field label="Mevcut şifre" htmlFor="p-cur" error={e.currentPassword}>
         <Input id="p-cur" name="currentPassword" type="password" autoComplete="current-password" />
       </Field>
-      <Field label="New password" htmlFor="p-new" error={e.newPassword} hint="Min. 8 characters with a letter and a digit.">
+      <Field label="Yeni şifre" htmlFor="p-new" error={e.newPassword} hint="En az 8 karakter; en az bir harf ve bir rakam.">
         <Input id="p-new" name="newPassword" type="password" autoComplete="new-password" />
       </Field>
-      <Field label="Confirm new password" htmlFor="p-conf" error={e.confirmPassword}>
+      <Field label="Yeni şifre (tekrar)" htmlFor="p-conf" error={e.confirmPassword}>
         <Input id="p-conf" name="confirmPassword" type="password" autoComplete="new-password" />
       </Field>
-      <SubmitButton pendingText="Saving…">Change password</SubmitButton>
+      <SubmitButton pendingText="Kaydediliyor…">Şifreyi değiştir</SubmitButton>
     </form>
   );
 }

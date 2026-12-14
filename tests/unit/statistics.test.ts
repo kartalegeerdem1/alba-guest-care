@@ -62,7 +62,7 @@ describe("time series", () => {
 
   it("weekday distribution, volume summary and auto granularity", () => {
     const w = weekdayDistribution([rec({ reportedAt: new Date("2026-12-14T10:00:00") })]); // Monday
-    expect(w[0]).toEqual({ label: "Mon", count: 1 });
+    expect(w[0]).toEqual({ label: "Pzt", count: 1 });
     const s = volumeSummary(bucketByPeriod([rec({ reportedAt: new Date("2026-12-10T10:00:00") })], "day", new Date("2026-12-10T00:00:00"), new Date("2026-12-11T23:00:00")));
     expect(s.average).toBe(0.5);
     expect(s.peak?.count).toBe(1);
@@ -90,6 +90,6 @@ describe("department performance", () => {
     expect(hk.averageResolutionHours).toBeCloseTo(3);
     expect(hk.resolutionRate).toBeCloseTo(2 / 3);
     expect(rows.find((r) => r.departmentName === "FB")).toMatchObject({ assigned: 0, averageResolutionHours: null, resolutionRate: null });
-    expect(rows.find((r) => r.departmentName === "Unassigned")?.assigned).toBe(1);
+    expect(rows.find((r) => r.departmentName === "Atanmamış")?.assigned).toBe(1);
   });
 });

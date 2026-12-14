@@ -11,7 +11,7 @@
  * - CLOSED is only reachable from RESOLVED (it must be resolved first).
  * - Resolving requires resolution notes (enforced in validateTransition).
  */
-import type { Role, Status } from "@/lib/constants";
+import { STATUS_LABELS, type Role, type Status } from "@/lib/constants";
 import { statusesAllowedForRole } from "@/lib/auth/permissions";
 
 export const STATUS_TRANSITIONS: Record<Status, Status[]> = {
@@ -46,15 +46,15 @@ export function validateTransition(params: {
   resolutionNotes: string | null | undefined;
 }): TransitionCheck {
   const { from, to, role, resolutionNotes } = params;
-  if (from === to) return { ok: false, error: "The complaint already has this status." };
+  if (from === to) return { ok: false, error: "Şikâyet zaten bu durumda." };
   if (!isValidTransition(from, to)) {
-    return { ok: false, error: `A complaint cannot move from ${from} to ${to}.` };
+    return { ok: false, error: `Şikâyet "${STATUS_LABELS[from]}" durumundan "${STATUS_LABELS[to]}" durumuna geçemez.` };
   }
   if (!availableTransitions(from, role).includes(to)) {
-    return { ok: false, error: "Your role is not allowed to set this status." };
+    return { ok: false, error: "Rolünüz bu durumu ayarlayamaz." };
   }
   if (to === "RESOLVED" && !(resolutionNotes && resolutionNotes.trim().length >= 5)) {
-    return { ok: false, error: "Resolution notes (at least 5 characters) are required to resolve a complaint." };
+    return { ok: false, error: "Şikâyeti çözüldü olarak işaretlemek için çözüm notu (en az 5 karakter) gereklidir." };
   }
   return { ok: true };
 }

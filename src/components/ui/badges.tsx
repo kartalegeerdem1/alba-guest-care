@@ -46,7 +46,7 @@ export function PriorityBadge({ priority, className }: { priority: string; class
   );
 }
 
-export function OverdueBadge({ label = "Overdue" }: { label?: string }) {
+export function OverdueBadge({ label = "Süresi aştı" }: { label?: string }) {
   return (
     <span className="inline-flex items-center gap-1 rounded-full bg-danger-tint px-2 py-0.5 text-xs font-medium text-danger ring-1 ring-inset ring-danger/15 whitespace-nowrap">
       <AlertTriangle className="size-3" aria-hidden />
@@ -59,7 +59,7 @@ export function DueSoonBadge() {
   return (
     <span className="inline-flex items-center gap-1 rounded-full bg-warning-tint px-2 py-0.5 text-xs font-medium text-warning ring-1 ring-inset ring-warning/15 whitespace-nowrap">
       <Clock className="size-3" aria-hidden />
-      Due soon
+      Süresi yaklaşıyor
     </span>
   );
 }

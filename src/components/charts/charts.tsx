@@ -1,7 +1,9 @@
 "use client";
 /**
- * Chart components (Recharts). Palette validated for colour-vision deficiency:
- * series-1 blue #3567A6 and series-2 bronze #BF8A3A pass CVD/contrast checks.
+ * Chart components (Recharts). Series colours come from the Alba logo:
+ * series-1 teal #007F79 and series-2 orange #D4740E form a blue-green/orange
+ * pair that stays distinct for colour-vision deficiency, and both reach 3:1
+ * contrast on white.
  * Every chart ships a tooltip and a visually-hidden data table for screen readers.
  */
 import { Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -9,10 +11,10 @@ import { Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart, Responsive
 type TipEntry = { dataKey?: unknown; name?: unknown; value?: unknown; color?: string; payload?: Record<string, unknown> };
 type TipProps = { active?: boolean; payload?: readonly TipEntry[]; label?: unknown; unit?: string; percentKey?: string };
 
-export const SERIES_1 = "#3567a6";
-export const SERIES_2 = "#bf8a3a";
-const GRID = "#ece7df";
-const AXIS = "#8a847a";
+export const SERIES_1 = "#007f79";
+export const SERIES_2 = "#d4740e";
+const GRID = "#e8ebef";
+const AXIS = "#7a8594";
 const tick = { fill: AXIS, fontSize: 11 };
 
 type Row = Record<string, string | number | null>;
@@ -27,7 +29,7 @@ function ChartTooltip({ active, payload, label, unit, percentKey }: TipProps) {
           <span className="size-2 rounded-full" style={{ background: p.color ?? String(p.payload?.fill ?? SERIES_1) }} />
           {String(p.name)}: <span className="font-semibold text-ink">{String(p.value)}</span>
           {unit ? ` ${unit}` : ""}
-          {percentKey && typeof (p.payload as Row)[percentKey] === "number" ? <span className="text-faint">({(((p.payload as Row)[percentKey] as number) * 100).toFixed(1)}%)</span> : null}
+          {percentKey && typeof (p.payload as Row)[percentKey] === "number" ? <span className="text-faint">(%{(((p.payload as Row)[percentKey] as number) * 100).toFixed(1).replace(".", ",")})</span> : null}
         </p>
       ))}
     </div>
@@ -63,7 +65,7 @@ function legendFormatter(value: string) {
 }
 
 /** Complaints vs resolved over time (line chart, two series). */
-export function TrendChart({ data, height = 260, caption = "Complaints over time" }: { data: { label: string; count: number; resolved: number }[]; height?: number; caption?: string }) {
+export function TrendChart({ data, height = 260, caption = "Zaman içinde şikâyetler" }: { data: { label: string; count: number; resolved: number }[]; height?: number; caption?: string }) {
   const dense = data.length > 20;
   return (
     <figure>
@@ -73,20 +75,20 @@ export function TrendChart({ data, height = 260, caption = "Complaints over time
             <CartesianGrid stroke={GRID} vertical={false} />
             <XAxis dataKey="label" tick={tick} tickLine={false} axisLine={{ stroke: GRID }} interval="preserveStartEnd" minTickGap={18} />
             <YAxis allowDecimals={false} tick={tick} tickLine={false} axisLine={false} />
-            <Tooltip content={(p) => <ChartTooltip active={p.active} payload={p.payload as readonly TipEntry[]} label={p.label} />} cursor={{ stroke: "#d6cfc3", strokeDasharray: "3 3" }} />
+            <Tooltip content={(p) => <ChartTooltip active={p.active} payload={p.payload as readonly TipEntry[]} label={p.label} />} cursor={{ stroke: "#cfd5dd", strokeDasharray: "3 3" }} />
             <Legend iconType="plainline" formatter={legendFormatter} wrapperStyle={{ paddingTop: 8 }} />
-            <Line type="monotone" dataKey="count" name="Complaints" stroke={SERIES_1} strokeWidth={2} dot={dense ? false : { r: 3, strokeWidth: 0, fill: SERIES_1 }} activeDot={{ r: 5, stroke: "#fff", strokeWidth: 2 }} />
-            <Line type="monotone" dataKey="resolved" name="Resolved" stroke={SERIES_2} strokeWidth={2} strokeDasharray="5 3" dot={false} activeDot={{ r: 5, stroke: "#fff", strokeWidth: 2 }} />
+            <Line type="monotone" dataKey="count" name="Şikâyet" stroke={SERIES_1} strokeWidth={2} dot={dense ? false : { r: 3, strokeWidth: 0, fill: SERIES_1 }} activeDot={{ r: 5, stroke: "#fff", strokeWidth: 2 }} />
+            <Line type="monotone" dataKey="resolved" name="Çözülen" stroke={SERIES_2} strokeWidth={2} strokeDasharray="5 3" dot={false} activeDot={{ r: 5, stroke: "#fff", strokeWidth: 2 }} />
           </LineChart>
         </ResponsiveContainer>
       </div>
-      <SrTable caption={caption} rows={data} columns={[{ key: "label", label: "Period" }, { key: "count", label: "Complaints" }, { key: "resolved", label: "Resolved" }]} />
+      <SrTable caption={caption} rows={data} columns={[{ key: "label", label: "Dönem" }, { key: "count", label: "Şikâyet" }, { key: "resolved", label: "Çözülen" }]} />
     </figure>
   );
 }
 
 /** Single-series column chart; optional per-bar colours (e.g. status), labelled on the axis. */
-export function ColumnChart({ data, height = 240, colors, name = "Complaints", caption }: { data: { label: string; count: number; percentage?: number }[]; height?: number; colors?: string[]; name?: string; caption: string }) {
+export function ColumnChart({ data, height = 240, colors, name = "Şikâyet", caption }: { data: { label: string; count: number; percentage?: number }[]; height?: number; colors?: string[]; name?: string; caption: string }) {
   return (
     <figure>
       <div style={{ height }} aria-hidden>
@@ -95,20 +97,20 @@ export function ColumnChart({ data, height = 240, colors, name = "Complaints", c
             <CartesianGrid stroke={GRID} vertical={false} />
             <XAxis dataKey="label" tick={tick} tickLine={false} axisLine={{ stroke: GRID }} interval={0} />
             <YAxis allowDecimals={false} tick={tick} tickLine={false} axisLine={false} />
-            <Tooltip content={(p) => <ChartTooltip active={p.active} payload={p.payload as readonly TipEntry[]} label={p.label} percentKey="percentage" />} cursor={{ fill: "#f4ede1", opacity: 0.6 }} />
+            <Tooltip content={(p) => <ChartTooltip active={p.active} payload={p.payload as readonly TipEntry[]} label={p.label} percentKey="percentage" />} cursor={{ fill: "#e5f4f3", opacity: 0.6 }} />
             <Bar dataKey="count" name={name} fill={SERIES_1} radius={[4, 4, 0, 0]} maxBarSize={48}>
               {colors ? data.map((_, i) => <Cell key={i} fill={colors[i % colors.length]} />) : null}
             </Bar>
           </BarChart>
         </ResponsiveContainer>
       </div>
-      <SrTable caption={caption} rows={data} columns={[{ key: "label", label: "Group" }, { key: "count", label: name }]} />
+      <SrTable caption={caption} rows={data} columns={[{ key: "label", label: "Grup" }, { key: "count", label: name }]} />
     </figure>
   );
 }
 
 /** Horizontal bars — good for long category names. */
-export function HorizontalBarChart({ data, height, caption, name = "Complaints" }: { data: { label: string; count: number; percentage?: number }[]; height?: number; caption: string; name?: string }) {
+export function HorizontalBarChart({ data, height, caption, name = "Şikâyet" }: { data: { label: string; count: number; percentage?: number }[]; height?: number; caption: string; name?: string }) {
   const h = height ?? Math.max(160, data.length * 34 + 20);
   return (
     <figure>
@@ -118,12 +120,12 @@ export function HorizontalBarChart({ data, height, caption, name = "Complaints" 
             <CartesianGrid stroke={GRID} horizontal={false} />
             <XAxis type="number" allowDecimals={false} tick={tick} tickLine={false} axisLine={false} />
             <YAxis type="category" dataKey="label" width={128} tick={{ ...tick, fill: "#3c4556", fontSize: 12 }} tickLine={false} axisLine={false} />
-            <Tooltip content={(p) => <ChartTooltip active={p.active} payload={p.payload as readonly TipEntry[]} label={p.label} percentKey="percentage" />} cursor={{ fill: "#f4ede1", opacity: 0.6 }} />
+            <Tooltip content={(p) => <ChartTooltip active={p.active} payload={p.payload as readonly TipEntry[]} label={p.label} percentKey="percentage" />} cursor={{ fill: "#e5f4f3", opacity: 0.6 }} />
             <Bar dataKey="count" name={name} fill={SERIES_1} radius={[0, 4, 4, 0]} maxBarSize={18} />
           </BarChart>
         </ResponsiveContainer>
       </div>
-      <SrTable caption={caption} rows={data} columns={[{ key: "label", label: "Group" }, { key: "count", label: name }]} />
+      <SrTable caption={caption} rows={data} columns={[{ key: "label", label: "Grup" }, { key: "count", label: name }]} />
     </figure>
   );
 }
@@ -139,18 +141,18 @@ export function DepartmentChart({ data, height }: { data: { label: string; resol
             <CartesianGrid stroke={GRID} horizontal={false} />
             <XAxis type="number" allowDecimals={false} tick={tick} tickLine={false} axisLine={false} />
             <YAxis type="category" dataKey="label" width={128} tick={{ ...tick, fill: "#3c4556", fontSize: 12 }} tickLine={false} axisLine={false} />
-            <Tooltip content={(p) => <ChartTooltip active={p.active} payload={p.payload as readonly TipEntry[]} label={p.label} />} cursor={{ fill: "#f4ede1", opacity: 0.6 }} />
+            <Tooltip content={(p) => <ChartTooltip active={p.active} payload={p.payload as readonly TipEntry[]} label={p.label} />} cursor={{ fill: "#e5f4f3", opacity: 0.6 }} />
             <Legend iconType="circle" iconSize={8} formatter={legendFormatter} wrapperStyle={{ paddingTop: 8 }} />
-            <Bar dataKey="resolved" name="Resolved" stackId="a" fill={SERIES_1} stroke="#fff" strokeWidth={2} maxBarSize={20} />
-            <Bar dataKey="outstanding" name="Outstanding" stackId="a" fill={SERIES_2} stroke="#fff" strokeWidth={2} radius={[0, 4, 4, 0]} maxBarSize={20} />
+            <Bar dataKey="resolved" name="Çözülen" stackId="a" fill={SERIES_1} stroke="#fff" strokeWidth={2} maxBarSize={20} />
+            <Bar dataKey="outstanding" name="Bekleyen" stackId="a" fill={SERIES_2} stroke="#fff" strokeWidth={2} radius={[0, 4, 4, 0]} maxBarSize={20} />
           </BarChart>
         </ResponsiveContainer>
       </div>
-      <SrTable caption="Department performance" rows={data} columns={[{ key: "label", label: "Department" }, { key: "resolved", label: "Resolved" }, { key: "outstanding", label: "Outstanding" }]} />
+      <SrTable caption="Departman performansı" rows={data} columns={[{ key: "label", label: "Departman" }, { key: "resolved", label: "Çözülen" }, { key: "outstanding", label: "Bekleyen" }]} />
     </figure>
   );
 }
 
 export const STATUS_COLORS = ["#355f8f", "#94661c", "#6a5182", "#2f6b4f", "#555d6b"];
-/** Ordinal blue ramp (light → dark) for Low → Urgent. */
-export const PRIORITY_COLORS = ["#84b9f3", "#519ced", "#2370cd", "#0f4a96"];
+/** Ordinal teal ramp (light → dark) for Low → Urgent, from the logo teal. */
+export const PRIORITY_COLORS = ["#7cc9c3", "#34a8a0", "#00807a", "#004f4b"];

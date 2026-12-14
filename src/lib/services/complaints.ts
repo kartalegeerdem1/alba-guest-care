@@ -56,7 +56,7 @@ async function loadForWrite(tx: Tx, id: number) {
     where: { id },
     include: { category: true, department: true, assignee: true },
   });
-  if (!c) throw new NotFoundError("Complaint not found. It may have been deleted.");
+  if (!c) throw new NotFoundError("Şikâyet bulunamadı. Silinmiş olabilir.");
   return c;
 }
 
@@ -69,14 +69,14 @@ async function loadForWrite(tx: Tx, id: number) {
 async function resolveAssignment(tx: Tx, departmentId: number | null, assigneeId: number | null) {
   if (departmentId !== null) {
     const dept = await tx.department.findUnique({ where: { id: departmentId } });
-    if (!dept || !dept.active) throw new ValidationError("Choose an active department.", { departmentId: "Choose an active department." });
+    if (!dept || !dept.active) throw new ValidationError("Aktif bir departman seçin.", { departmentId: "Aktif bir departman seçin." });
   }
   if (assigneeId === null) return { departmentId, assigneeId };
   const user = await tx.user.findUnique({ where: { id: assigneeId } });
-  if (!user || !user.active) throw new ValidationError("Choose an active employee.", { assigneeId: "Choose an active employee." });
+  if (!user || !user.active) throw new ValidationError("Aktif bir personel seçin.", { assigneeId: "Aktif bir personel seçin." });
   if (departmentId !== null && user.departmentId !== null && user.departmentId !== departmentId) {
-    throw new ValidationError("The selected employee does not belong to the selected department.", {
-      assigneeId: "This employee belongs to a different department.",
+    throw new ValidationError("Seçilen personel seçilen departmanda değil.", {
+      assigneeId: "Bu personel başka bir departmanda.",
     });
   }
   return { departmentId: departmentId ?? user.departmentId, assigneeId };
@@ -85,10 +85,10 @@ async function resolveAssignment(tx: Tx, departmentId: number | null, assigneeId
 // ---------------------------------------------------------------- create
 
 export async function createComplaint(actor: Actor, input: ComplaintCreateInput) {
-  assert(can.createComplaint(actor), "Your role cannot register complaints.");
+  assert(can.createComplaint(actor), "Rolünüz şikâyet kaydı oluşturamaz.");
   return prisma.$transaction(async (tx) => {
     const category = await tx.category.findUnique({ where: { id: input.categoryId } });
-    if (!category || !category.active) throw new ValidationError("Choose an active category.", { categoryId: "Choose an active category." });
+    if (!category || !category.active) throw new ValidationError("Aktif bir kategori seçin.", { categoryId: "Aktif bir kategori seçin." });
     const assignment = await resolveAssignment(tx, input.departmentId, input.assigneeId);
 
     const created = await tx.complaint.create({
@@ -116,7 +116,7 @@ export async function createComplaint(actor: Actor, input: ComplaintCreateInput)
     });
 
     await writeHistory(tx, complaint, actor.id, [
-      { action: "CREATED", note: `Registered via ${SOURCE_LABELS[input.source]} with ${PRIORITY_LABELS[input.priority]} priority.` },
+      { action: "CREATED", note: `${SOURCE_LABELS[input.source]} üzerinden, ${PRIORITY_LABELS[input.priority]} öncelikle kaydedildi.` },
       ...(complaint.department ? [{ action: "DEPARTMENT_ASSIGNED" as const, field: "department", newValue: complaint.department.name }] : []),
     ]);
 
@@ -128,8 +128,8 @@ export async function createComplaint(actor: Actor, input: ComplaintCreateInput)
     });
     await notify(tx, recipients, {
       type: "NEW_COMPLAINT",
-      title: `New ${PRIORITY_LABELS[input.priority].toLowerCase()}-priority complaint ${complaint.code}`,
-      message: `Room ${complaint.roomNumber} · ${category.name}: ${truncate(complaint.description, 120)}`,
+      title: `Yeni ${PRIORITY_LABELS[input.priority].toLocaleLowerCase("tr-TR")} öncelikli şikâyet: ${complaint.code}`,
+      message: `Oda ${complaint.roomNumber} · ${category.name}: ${truncate(complaint.description, 120)}`,
       complaintId: complaint.id,
     });
     return complaint;
@@ -141,7 +141,7 @@ export async function createComplaint(actor: Actor, input: ComplaintCreateInput)
 export async function updateComplaintDetails(actor: Actor, id: number, input: ComplaintUpdateInput) {
   return prisma.$transaction(async (tx) => {
     const current = await loadForWrite(tx, id);
-    assert(can.editComplaint(actor, current), "Your role cannot edit complaint details.");
+    assert(can.editComplaint(actor, current), "Rolünüz şikâyet ayrıntılarını düzenleyemez.");
 
     const entries: HistoryEntry[] = [];
     const data: Record<string, unknown> = {};
@@ -151,20 +151,20 @@ export async function updateComplaintDetails(actor: Actor, id: number, input: Co
       entries.push({ action: "UPDATED", field: label, oldValue: oldV, newValue: newV });
     };
 
-    track("guestName", "Guest name", current.guestName, input.guestName, input.guestName);
-    track("roomNumber", "Room number", current.roomNumber, input.roomNumber, input.roomNumber);
-    track("description", "Description", current.description, input.description, input.description);
-    track("source", "Source", SOURCE_LABELS[current.source as Source], SOURCE_LABELS[input.source], input.source);
+    track("guestName", "Misafir adı", current.guestName, input.guestName, input.guestName);
+    track("roomNumber", "Oda numarası", current.roomNumber, input.roomNumber, input.roomNumber);
+    track("description", "Açıklama", current.description, input.description, input.description);
+    track("source", "Kaynak", SOURCE_LABELS[current.source as Source], SOURCE_LABELS[input.source], input.source);
     if (current.reportedAt.getTime() !== input.reportedAt.getTime()) {
       data.reportedAt = input.reportedAt;
       data.overdueNotifiedAt = null; // deadline moved
-      entries.push({ action: "UPDATED", field: "Reported at", oldValue: formatDateTime(current.reportedAt), newValue: formatDateTime(input.reportedAt) });
+      entries.push({ action: "UPDATED", field: "Bildirim zamanı", oldValue: formatDateTime(current.reportedAt), newValue: formatDateTime(input.reportedAt) });
     }
     if (current.categoryId !== input.categoryId) {
       const category = await tx.category.findUnique({ where: { id: input.categoryId } });
-      if (!category || !category.active) throw new ValidationError("Choose an active category.", { categoryId: "Choose an active category." });
+      if (!category || !category.active) throw new ValidationError("Aktif bir kategori seçin.", { categoryId: "Aktif bir kategori seçin." });
       data.categoryId = category.id;
-      entries.push({ action: "UPDATED", field: "Category", oldValue: current.category.name, newValue: category.name });
+      entries.push({ action: "UPDATED", field: "Kategori", oldValue: current.category.name, newValue: category.name });
     }
     if (entries.length === 0) return current;
     const updated = await tx.complaint.update({ where: { id }, data });
@@ -178,7 +178,7 @@ export async function updateComplaintDetails(actor: Actor, id: number, input: Co
 export async function assignComplaint(actor: Actor, id: number, departmentId: number | null, assigneeId: number | null) {
   return prisma.$transaction(async (tx) => {
     const current = await loadForWrite(tx, id);
-    assert(can.assignComplaint(actor, current), "Your role cannot reassign complaints.");
+    assert(can.assignComplaint(actor, current), "Rolünüz şikâyet atamasını değiştiremez.");
     const next = await resolveAssignment(tx, departmentId, assigneeId);
 
     const deptChanged = next.departmentId !== current.departmentId;
@@ -204,16 +204,16 @@ export async function assignComplaint(actor: Actor, id: number, departmentId: nu
       const recipients = await resolveRecipients(tx, { departmentId: updated.departmentId, excludeUserId: actor.id });
       await notify(tx, recipients, {
         type: "ASSIGNED",
-        title: `${updated.code} assigned to ${updated.department!.name}`,
-        message: `Room ${updated.roomNumber}${current.department ? ` (previously ${current.department.name})` : ""}. Please review and take action.`,
+        title: `${updated.code}, ${updated.department!.name} departmanına atandı`,
+        message: `Oda ${updated.roomNumber}${current.department ? ` (önceki: ${current.department.name})` : ""}. Lütfen inceleyip işlem yapın.`,
         complaintId: updated.id,
       });
     }
     if (assigneeChanged && updated.assigneeId && updated.assigneeId !== actor.id) {
       await notify(tx, [updated.assigneeId], {
         type: "ASSIGNED",
-        title: `${updated.code} was assigned to you`,
-        message: `Room ${updated.roomNumber} · ${current.category.name} · ${PRIORITY_LABELS[updated.priority as Priority]} priority.`,
+        title: `${updated.code} size atandı`,
+        message: `Oda ${updated.roomNumber} · ${current.category.name} · ${PRIORITY_LABELS[updated.priority as Priority]} öncelik.`,
         complaintId: updated.id,
       });
     }
@@ -226,7 +226,7 @@ export async function assignComplaint(actor: Actor, id: number, departmentId: nu
 export async function changePriority(actor: Actor, id: number, priority: Priority) {
   return prisma.$transaction(async (tx) => {
     const current = await loadForWrite(tx, id);
-    assert(can.changePriority(actor, current), "Your role cannot change priority.");
+    assert(can.changePriority(actor, current), "Rolünüz önceliği değiştiremez.");
     const oldPriority = current.priority as Priority;
     if (oldPriority === priority) return current;
 
@@ -248,8 +248,8 @@ export async function changePriority(actor: Actor, id: number, priority: Priorit
       });
       await notify(tx, recipients, {
         type: "PRIORITY_INCREASED",
-        title: `${updated.code} escalated to ${PRIORITY_LABELS[priority]}`,
-        message: `Room ${updated.roomNumber}: priority raised from ${PRIORITY_LABELS[oldPriority]} to ${PRIORITY_LABELS[priority]}.`,
+        title: `${updated.code} önceliği ${PRIORITY_LABELS[priority]} seviyesine yükseltildi`,
+        message: `Oda ${updated.roomNumber}: öncelik ${PRIORITY_LABELS[oldPriority]} → ${PRIORITY_LABELS[priority]}.`,
         complaintId: updated.id,
       });
     }
@@ -267,7 +267,7 @@ export async function changeStatus(
 ) {
   return prisma.$transaction(async (tx) => {
     const current = await loadForWrite(tx, id);
-    assert(can.updateProgress(actor, current), "You cannot update this complaint.");
+    assert(can.updateProgress(actor, current), "Bu şikâyeti güncelleyemezsiniz.");
     const from = current.status as Status;
     const to = input.status;
     const notes = input.resolutionNotes ?? current.resolutionNotes;
@@ -288,7 +288,7 @@ export async function changeStatus(
         field: "status",
         oldValue: STATUS_LABELS[from],
         newValue: STATUS_LABELS[to],
-        note: input.note ?? (reopening ? "Complaint re-opened." : null),
+        note: input.note ?? (reopening ? "Şikâyet yeniden açıldı." : null),
       },
     ];
     if (data.resolutionNotes) {
@@ -300,8 +300,8 @@ export async function changeStatus(
       const recipients = await resolveRecipients(tx, { supervisors: true, userIds: [updated.createdById], excludeUserId: actor.id });
       await notify(tx, recipients, {
         type: "RESOLVED",
-        title: `${updated.code} resolved`,
-        message: `Room ${updated.roomNumber}: ${truncate(updated.resolutionNotes ?? "", 140)}`,
+        title: `${updated.code} çözüldü`,
+        message: `Oda ${updated.roomNumber}: ${truncate(updated.resolutionNotes ?? "", 140)}`,
         complaintId: updated.id,
       });
     }
@@ -315,7 +315,7 @@ export async function changeStatus(
 export async function updateResolutionNotes(actor: Actor, id: number, resolutionNotes: string) {
   return prisma.$transaction(async (tx) => {
     const current = await loadForWrite(tx, id);
-    assert(can.updateProgress(actor, current), "You cannot update this complaint.");
+    assert(can.updateProgress(actor, current), "Bu şikâyeti güncelleyemezsiniz.");
     if (current.resolutionNotes === resolutionNotes) return current;
     const updated = await tx.complaint.update({ where: { id }, data: { resolutionNotes } });
     await writeHistory(tx, updated, actor.id, [
@@ -329,7 +329,7 @@ export async function updateResolutionNotes(actor: Actor, id: number, resolution
 export async function addProgressNote(actor: Actor, id: number, note: string) {
   return prisma.$transaction(async (tx) => {
     const current = await loadForWrite(tx, id);
-    assert(can.updateProgress(actor, current), "You cannot update this complaint.");
+    assert(can.updateProgress(actor, current), "Bu şikâyeti güncelleyemezsiniz.");
     // Touch updatedAt so the complaint surfaces as recently updated.
     const updated = await tx.complaint.update({ where: { id }, data: { updatedAt: new Date() } });
     await writeHistory(tx, updated, actor.id, [{ action: "NOTE_ADDED", note }]);
@@ -345,13 +345,13 @@ export async function addProgressNote(actor: Actor, id: number, note: string) {
  * so the audit trail survives. Notifications are kept (link set to NULL).
  */
 export async function deleteComplaint(actor: Actor, id: number, reason: string | null = null) {
-  assert(can.deleteComplaint(actor), "Only the supervisor can delete complaints.");
+  assert(can.deleteComplaint(actor), "Şikâyetleri yalnızca şef silebilir.");
   return prisma.$transaction(async (tx) => {
     const current = await loadForWrite(tx, id);
     await writeHistory(tx, current, actor.id, [
       {
         action: "DELETED",
-        note: reason ?? `Deleted complaint (room ${current.roomNumber}, ${current.category.name}, status ${STATUS_LABELS[current.status as Status]}).`,
+        note: reason ?? `Şikâyet silindi (oda ${current.roomNumber}, ${current.category.name}, durum: ${STATUS_LABELS[current.status as Status]}).`,
       },
     ]);
     await tx.complaint.delete({ where: { id } });

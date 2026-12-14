@@ -11,7 +11,7 @@ export async function middleware(req: NextRequest) {
   const userId = await verifySessionToken(req.cookies.get(SESSION_COOKIE)?.value);
 
   if (!userId && !isLogin) {
-    if (pathname.startsWith("/api/")) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
+    if (pathname.startsWith("/api/")) return NextResponse.json({ error: "Oturum açılmamış" }, { status: 401 });
     const url = new URL("/login", req.url);
     if (pathname !== "/") url.searchParams.set("next", pathname + req.nextUrl.search);
     return NextResponse.redirect(url);

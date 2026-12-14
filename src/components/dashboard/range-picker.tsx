@@ -7,11 +7,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 const PRESETS = [
-  { value: "today", label: "Daily" },
-  { value: "7d", label: "Weekly" },
-  { value: "30d", label: "Monthly" },
-  { value: "90d", label: "Quarter" },
-  { value: "365d", label: "Year" },
+  { value: "today", label: "Bugün" },
+  { value: "7d", label: "7 gün" },
+  { value: "30d", label: "30 gün" },
+  { value: "90d", label: "90 gün" },
+  { value: "365d", label: "12 ay" },
 ];
 
 /** Period selector: preset ranges plus a custom from/to. State lives in the URL. */
@@ -35,7 +35,7 @@ export function RangePicker({ preset, from, to }: { preset: string; from: string
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <div className="inline-flex rounded-lg border border-line bg-surface p-0.5 shadow-card" role="group" aria-label="Period">
+      <div className="inline-flex max-w-full overflow-x-auto rounded-lg border border-line bg-surface p-0.5 shadow-card" role="group" aria-label="Dönem">
         {PRESETS.map((p) => (
           <button
             key={p.value}
@@ -45,7 +45,7 @@ export function RangePicker({ preset, from, to }: { preset: string; from: string
               go({ range: p.value, from: null, to: null });
             }}
             aria-pressed={!custom && preset === p.value}
-            className={cn("rounded-md px-3 py-1.5 text-xs font-medium transition-colors", !custom && preset === p.value ? "bg-navy text-white" : "text-ink-soft hover:text-ink")}
+            className={cn("whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium transition-colors", !custom && preset === p.value ? "bg-primary text-white" : "text-ink-soft hover:text-ink")}
           >
             {p.label}
           </button>
@@ -54,9 +54,9 @@ export function RangePicker({ preset, from, to }: { preset: string; from: string
           type="button"
           onClick={() => setCustom(true)}
           aria-pressed={custom}
-          className={cn("inline-flex items-center gap-1 rounded-md px-3 py-1.5 text-xs font-medium", custom ? "bg-navy text-white" : "text-ink-soft hover:text-ink")}
+          className={cn("inline-flex items-center gap-1 whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium", custom ? "bg-primary text-white" : "text-ink-soft hover:text-ink")}
         >
-          <CalendarRange className="size-3.5" /> Custom
+          <CalendarRange className="size-3.5" /> Özel
         </button>
       </div>
       {custom ? (
@@ -67,11 +67,11 @@ export function RangePicker({ preset, from, to }: { preset: string; from: string
             go({ range: "custom", from: f, to: t });
           }}
         >
-          <Input type="date" value={f} max={t} onChange={(e) => setF(e.target.value)} className="h-8 w-36 text-xs" aria-label="From date" required />
-          <span className="text-xs text-faint">to</span>
-          <Input type="date" value={t} min={f} onChange={(e) => setT(e.target.value)} className="h-8 w-36 text-xs" aria-label="To date" required />
+          <Input type="date" value={f} max={t} onChange={(e) => setF(e.target.value)} className="h-8 w-36 text-xs" aria-label="Başlangıç tarihi" required />
+          <span className="text-xs text-faint">–</span>
+          <Input type="date" value={t} min={f} onChange={(e) => setT(e.target.value)} className="h-8 w-36 text-xs" aria-label="Bitiş tarihi" required />
           <Button size="sm" type="submit">
-            Apply
+            Uygula
           </Button>
         </form>
       ) : null}

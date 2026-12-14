@@ -1,35 +1,43 @@
 @import "tailwindcss";
 @import "@fontsource-variable/inter";
-@import "@fontsource/cormorant-garamond/500.css";
-@import "@fontsource/cormorant-garamond/600.css";
 
 /*
- * Alba design tokens — warm off-white surfaces, navy ink, bronze accent.
- * Status/priority colours are muted so they inform without shouting.
+ * Alba design tokens — sade ve kurumsal: gri-beyaz yüzeyler, tek vurgu rengi.
+ * Renkler Alba Ankara Hotel logosundan alınmıştır:
+ *   turkuaz #00A8A0 ("Alba"), bordo #A02048 ("Ankara Hotel"),
+ *   yay: kırmızı #E82820 → turuncu #F08818 → sarı #F8E800.
+ * Vurgu rengi logodaki turkuazın koyulaştırılmış hâlidir (#007F79), böylece
+ * beyaz zemin üzerinde metin ve düğmeler okunaklı kalır (kontrast 4.9:1).
+ * Durum/öncelik renkleri bilgi verir ama göz yormaz.
  */
 @theme {
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-display: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
 
-  --color-canvas: #f7f5f1;
+  --color-canvas: #f4f6f8;
   --color-surface: #ffffff;
-  --color-subtle: #faf8f4;
-  --color-line: #e7e2d9;
-  --color-line-strong: #d6cfc3;
+  --color-subtle: #f8f9fb;
+  --color-line: #e3e7ec;
+  --color-line-strong: #cfd5dd;
 
-  --color-ink: #1c2434;
-  --color-ink-soft: #3c4556;
-  --color-muted: #6f6a62;
-  --color-faint: #9a948a;
+  --color-ink: #1a2230;
+  --color-ink-soft: #3a4454;
+  --color-muted: #64707f;
+  --color-faint: #95a0ad;
 
-  --color-navy: #1f2a3d;
-  --color-navy-soft: #2c3a52;
-  --color-gold: #a8803f;
-  --color-gold-strong: #8a6830;
-  --color-gold-tint: #f4ede1;
+  /* Tek vurgu rengi: logodaki turkuaz */
+  --color-primary: #007f79;
+  --color-primary-hover: #006a65;
+  --color-accent: #007f79;
+  --color-accent-strong: #006a65;
+  --color-accent-tint: #e5f4f3;
 
-  --color-series-1: #3567a6;
-  --color-series-2: #bf8a3a;
+  /* Logonun kendi renkleri (yalnızca marka şeridi için) */
+  --color-brand-teal: #00a8a0;
+  --color-brand-burgundy: #a02048;
+
+  --color-series-1: #007f79;
+  --color-series-2: #d4740e;
 
   --color-danger: #a33a32;
   --color-danger-tint: #f8e9e7;
@@ -40,8 +48,13 @@
   --color-info: #355f8f;
   --color-info-tint: #e9f0f7;
 
-  --shadow-card: 0 1px 2px rgb(28 36 52 / 0.04), 0 1px 3px rgb(28 36 52 / 0.04);
-  --shadow-pop: 0 10px 30px -10px rgb(28 36 52 / 0.25);
+  --shadow-card: 0 1px 2px rgb(26 34 48 / 0.05);
+  --shadow-pop: 0 10px 30px -10px rgb(26 34 48 / 0.25);
+}
+
+/* Logodaki kırmızı → turuncu → sarı yay; ince marka şeridi olarak kullanılır. */
+@utility brand-arc {
+  background-image: linear-gradient(90deg, #e82820 0%, #f06020 25%, #f08818 50%, #f8c008 75%, #f8e800 100%);
 }
 
 @layer base {
@@ -53,10 +66,10 @@
     font-feature-settings: "cv11", "ss01";
   }
   ::selection {
-    background: var(--color-gold-tint);
+    background: var(--color-accent-tint);
   }
   :focus-visible {
-    outline: 2px solid var(--color-gold);
+    outline: 2px solid var(--color-accent);
     outline-offset: 2px;
   }
 }

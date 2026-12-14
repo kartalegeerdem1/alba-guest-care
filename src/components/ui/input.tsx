@@ -3,7 +3,7 @@ import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const fieldBase =
-  "w-full rounded-lg border border-line-strong bg-surface px-3 text-sm text-ink placeholder:text-faint shadow-[inset_0_1px_1px_rgb(28_36_52/0.03)] transition-colors focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20 disabled:bg-subtle disabled:text-muted aria-[invalid=true]:border-danger";
+  "w-full rounded-lg border border-line-strong bg-surface px-3 text-sm text-ink placeholder:text-faint shadow-[inset_0_1px_1px_rgb(28_36_52/0.03)] transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 disabled:bg-subtle disabled:text-muted aria-[invalid=true]:border-danger";
 
 export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(({ className, ...props }, ref) => (
   <input ref={ref} className={cn(fieldBase, "h-9", className)} {...props} />
@@ -27,7 +27,7 @@ export const NativeSelect = React.forwardRef<HTMLSelectElement, React.SelectHTML
 NativeSelect.displayName = "NativeSelect";
 
 export function Label({ className, ...props }: React.LabelHTMLAttributes<HTMLLabelElement>) {
-  return <label className={cn("text-xs font-medium uppercase tracking-wide text-muted", className)} {...props} />;
+  return <label className={cn("text-sm font-medium text-ink-soft", className)} {...props} />;
 }
 
 export function FieldError({ message }: { message?: string }) {

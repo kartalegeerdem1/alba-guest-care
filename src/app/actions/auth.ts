@@ -18,8 +18,8 @@ export async function loginAction(_prev: LoginState, formData: FormData): Promis
 
   const user = await prisma.user.findUnique({ where: { email: parsed.data.email } });
   const valid = await verifyPassword(parsed.data.password, user?.passwordHash ?? DUMMY_HASH);
-  if (!user || !valid) return { error: "Incorrect email or password.", email };
-  if (!user.active) return { error: "This account has been deactivated. Please contact the Front Office Supervisor.", email };
+  if (!user || !valid) return { error: "E-posta veya şifre hatalı.", email };
+  if (!user.active) return { error: "Bu hesap pasif durumda. Lütfen Ön Büro Şefi ile görüşün.", email };
 
   await prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
   await createSession(user.id);

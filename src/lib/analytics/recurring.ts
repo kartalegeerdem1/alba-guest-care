@@ -8,7 +8,7 @@
  *     length to show whether the problem is growing or shrinking.
  *  2. Repeat ROOM issue   — the same room has at least `roomThreshold`
  *     complaints in the SAME category within the window
- *     (e.g. room 304 reported "Maintenance" twice).
+ *     (e.g. room 304 reported "Bakım / Arıza" twice).
  *  3. Recurring ISSUE     — complaint descriptions are matched against a
  *     small, readable dictionary of known issue keywords (air conditioning,
  *     Wi-Fi, hot water…). An issue mentioned in at least `issueThreshold`
@@ -22,23 +22,23 @@ export type RecurringConfig = {
   issueThreshold: number;
 };
 
-/** Keyword dictionary (English + common Turkish guest phrasing). Case-insensitive. */
+/** Keyword dictionary (Turkish + English guest phrasing). Case-insensitive. */
 export const ISSUE_KEYWORDS: { id: string; label: string; patterns: RegExp[] }[] = [
-  { id: "air_conditioning", label: "Air conditioning / room temperature", patterns: [/air[\s-]?con/i, /\ba\/?c\b/i, /klima/i, /too (hot|cold)/i, /cooling/i] },
-  { id: "heating", label: "Heating / radiator", patterns: [/heating/i, /radiator/i, /kalorifer/i, /heater/i] },
-  { id: "hot_water", label: "Hot water", patterns: [/hot water/i, /no warm water/i, /sıcak su/i, /water (was|is) cold/i] },
-  { id: "plumbing", label: "Plumbing / leaks / drains", patterns: [/leak/i, /drain/i, /clog/i, /toilet/i, /flush/i, /tap\b/i, /faucet/i] },
-  { id: "wifi", label: "Wi-Fi / internet", patterns: [/wi-?fi/i, /internet/i, /wireless/i, /connection drop/i] },
-  { id: "tv", label: "Television / remote", patterns: [/\btv\b/i, /television/i, /remote control/i] },
-  { id: "noise", label: "Noise (neighbours, street, works)", patterns: [/noise/i, /noisy/i, /loud/i, /gürültü/i, /construction/i] },
-  { id: "linen_towels", label: "Linen & towels", patterns: [/towel/i, /linen/i, /sheet/i, /pillow/i, /bedding/i] },
-  { id: "dust_dirt", label: "Dust, hair or dirt in room", patterns: [/dust/i, /\bhair\b/i, /dirty/i, /stain/i, /not cleaned/i, /unclean/i] },
-  { id: "smell", label: "Bad smell / odour", patterns: [/smell/i, /odou?r/i, /smok/i] },
-  { id: "breakfast", label: "Breakfast quality or variety", patterns: [/breakfast/i, /kahvaltı/i, /buffet/i, /coffee/i] },
-  { id: "elevator", label: "Elevator", patterns: [/elevator/i, /\blift\b/i, /asansör/i] },
-  { id: "key_card", label: "Key card / door lock", patterns: [/key ?card/i, /door lock/i, /\block(ed)? out\b/i] },
-  { id: "minibar", label: "Minibar / kettle / amenities", patterns: [/minibar/i, /kettle/i, /amenit/i, /toiletr/i, /slipper/i] },
-  { id: "waiting", label: "Long waiting time / slow service", patterns: [/wait(ed|ing)/i, /slow/i, /delay/i, /queue/i] },
+  { id: "air_conditioning", label: "Klima / oda sıcaklığı", patterns: [/klima/i, /soğutmu?y/i, /çok sıcak/i, /air[\s-]?con/i, /cooling/i, /too hot/i] },
+  { id: "heating", label: "Isıtma / kalorifer", patterns: [/kalorifer/i, /radyatör/i, /ısıtma/i, /ısınmıyor/i, /çok soğuk/i, /heating/i, /radiator/i] },
+  { id: "hot_water", label: "Sıcak su", patterns: [/sıcak su/i, /su soğuk/i, /hot water/i] },
+  { id: "plumbing", label: "Tesisat / sızıntı / gider", patterns: [/sızdır/i, /sızıntı/i, /damlat/i, /gider/i, /tıkan/i, /tuvalet/i, /sifon/i, /musluk/i, /batarya/i, /leak/i, /drain/i, /clog/i] },
+  { id: "wifi", label: "Wi-Fi / internet", patterns: [/wi-?fi/i, /internet/i, /kablosuz/i, /bağlantı (kopuyor|kesiliyor)/i] },
+  { id: "tv", label: "Televizyon / kumanda", patterns: [/televizyon/i, /kumanda/i, /\btv\b/i] },
+  { id: "noise", label: "Gürültü (komşu oda, sokak, inşaat)", patterns: [/gürültü/i, /ses(li)? müzik/i, /yüksek ses/i, /inşaat/i, /bağır/i, /noise/i, /loud/i] },
+  { id: "linen_towels", label: "Çarşaf ve havlu", patterns: [/havlu/i, /çarşaf/i, /nevresim/i, /yastık/i, /towel/i, /linen/i] },
+  { id: "dust_dirt", label: "Toz, saç veya kir", patterns: [/toz/i, /saç/i, /kirli/i, /leke/i, /temizlenme/i, /dust/i, /dirty/i, /stain/i] },
+  { id: "smell", label: "Kötü koku", patterns: [/koku/i, /sigara/i, /smell/i, /odou?r/i] },
+  { id: "breakfast", label: "Kahvaltı kalitesi veya çeşitliliği", patterns: [/kahvaltı/i, /açık büfe/i, /kahve/i, /breakfast/i] },
+  { id: "elevator", label: "Asansör", patterns: [/asansör/i, /elevator/i, /\blift\b/i] },
+  { id: "key_card", label: "Kart / kapı kilidi", patterns: [/kart(ı|ı?yla)? kapı/i, /oda kartı/i, /kapı kilidi/i, /kapıyı açmıyor/i, /dışarıda kal/i, /key ?card/i, /locked out/i] },
+  { id: "minibar", label: "Minibar / su ısıtıcı / buklet", patterns: [/minibar/i, /su ısıtıcı/i, /kettle/i, /buklet/i, /terlik/i, /fön/i, /saç kurutma/i] },
+  { id: "waiting", label: "Uzun bekleme / yavaş hizmet", patterns: [/bekle/i, /gecik/i, /yavaş/i, /kuyruk/i, /\bwait/i, /delay/i] },
 ];
 
 export function matchIssues(description: string): string[] {

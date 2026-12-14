@@ -5,12 +5,12 @@ import { formatDate, parseDateInput } from "@/lib/utils/format";
 export const RANGE_PRESETS = ["today", "7d", "30d", "90d", "365d", "custom"] as const;
 export type RangePreset = (typeof RANGE_PRESETS)[number];
 export const RANGE_LABELS: Record<RangePreset, string> = {
-  today: "Today",
-  "7d": "Last 7 days",
-  "30d": "Last 30 days",
-  "90d": "Last 90 days",
-  "365d": "Last 12 months",
-  custom: "Custom",
+  today: "Bugün",
+  "7d": "Son 7 gün",
+  "30d": "Son 30 gün",
+  "90d": "Son 90 gün",
+  "365d": "Son 12 ay",
+  custom: "Özel aralık",
 };
 
 export type DateRange = { preset: RangePreset; from: Date; to: Date; label: string };

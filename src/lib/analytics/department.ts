@@ -29,7 +29,7 @@ export function departmentPerformance(
   for (const d of departments) groups.set(String(d.id), { id: d.id, name: d.name, items: [] });
   for (const c of complaints) {
     const key = c.departmentId === null ? "none" : String(c.departmentId);
-    if (!groups.has(key)) groups.set(key, { id: c.departmentId, name: c.departmentName ?? "Unassigned", items: [] });
+    if (!groups.has(key)) groups.set(key, { id: c.departmentId, name: c.departmentName ?? "Atanmamış", items: [] });
     groups.get(key)!.items.push(c);
   }
   return [...groups.values()]

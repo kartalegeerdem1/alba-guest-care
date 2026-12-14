@@ -6,11 +6,11 @@ import { Button } from "@/components/ui/button";
 import { PAGE_SIZES } from "@/lib/constants";
 
 const SORTS = [
-  { value: "reportedAt", label: "Date reported" },
-  { value: "priority", label: "Priority" },
-  { value: "status", label: "Status" },
-  { value: "updatedAt", label: "Last updated" },
-  { value: "room", label: "Room number" },
+  { value: "reportedAt", label: "Bildirim tarihi" },
+  { value: "priority", label: "Öncelik" },
+  { value: "status", label: "Durum" },
+  { value: "updatedAt", label: "Son güncelleme" },
+  { value: "room", label: "Oda numarası" },
 ];
 
 export function SortControls() {
@@ -31,7 +31,7 @@ export function SortControls() {
   return (
     <div className="flex flex-wrap items-center gap-2 text-sm">
       <label htmlFor="sort" className="text-xs text-muted">
-        Sort by
+        Sırala
       </label>
       <NativeSelect id="sort" wrapperClassName="w-40" className="h-8 text-xs" value={sort} onChange={(e) => set({ sort: e.target.value })}>
         {SORTS.map((s) => (
@@ -40,12 +40,12 @@ export function SortControls() {
           </option>
         ))}
       </NativeSelect>
-      <Button variant="outline" size="sm" onClick={() => set({ dir: dir === "asc" ? "desc" : "asc" })} aria-label={`Sort direction: ${dir === "asc" ? "ascending" : "descending"}`}>
+      <Button variant="outline" size="sm" onClick={() => set({ dir: dir === "asc" ? "desc" : "asc" })} aria-label={`Sıralama yönü: ${dir === "asc" ? "artan" : "azalan"}`}>
         {dir === "asc" ? <ArrowUpNarrowWide /> : <ArrowDownWideNarrow />}
-        {dir === "asc" ? "Asc" : "Desc"}
+        {dir === "asc" ? "Artan" : "Azalan"}
       </Button>
       <label htmlFor="pageSize" className="ml-2 text-xs text-muted">
-        Rows
+        Satır
       </label>
       <NativeSelect id="pageSize" wrapperClassName="w-20" className="h-8 text-xs" value={pageSize} onChange={(e) => set({ pageSize: e.target.value })}>
         {PAGE_SIZES.map((s) => (

@@ -11,14 +11,14 @@ export function LoginForm({ next }: { next?: string }) {
     <form action={action} className="mt-8 space-y-5" noValidate>
       {state.error ? <Alert tone="error">{state.error}</Alert> : null}
       <input type="hidden" name="next" value={next ?? ""} />
-      <Field label="Email" htmlFor="email" error={state.fieldErrors?.email}>
+      <Field label="E-posta" htmlFor="email" error={state.fieldErrors?.email}>
         <Input id="email" name="email" type="email" autoComplete="username" defaultValue={state.email} required aria-invalid={!!state.fieldErrors?.email} />
       </Field>
-      <Field label="Password" htmlFor="password" error={state.fieldErrors?.password}>
+      <Field label="Şifre" htmlFor="password" error={state.fieldErrors?.password}>
         <Input id="password" name="password" type="password" autoComplete="current-password" required aria-invalid={!!state.fieldErrors?.password} />
       </Field>
-      <SubmitButton className="w-full" size="lg" pendingText="Signing in…">
-        Sign in
+      <SubmitButton className="w-full" size="lg" pendingText="Giriş yapılıyor…">
+        Giriş yap
       </SubmitButton>
     </form>
   );

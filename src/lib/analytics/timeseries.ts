@@ -4,6 +4,7 @@
  * Bucketing uses the server's local time zone (Europe/Istanbul for the hotel).
  */
 import { addDays, addMonths, addWeeks, format, startOfDay, startOfMonth, startOfWeek } from "date-fns";
+import { tr } from "date-fns/locale";
 import type { ComplaintRecord } from "./types";
 import { isResolved } from "./resolution";
 
@@ -23,9 +24,9 @@ function next(d: Date, g: Granularity): Date {
 }
 
 function labelFor(d: Date, g: Granularity): string {
-  if (g === "day") return format(d, "d MMM");
-  if (g === "week") return `Wk ${format(d, "d MMM")}`;
-  return format(d, "MMM yyyy");
+  if (g === "day") return format(d, "d MMM", { locale: tr });
+  if (g === "week") return `${format(d, "d MMM", { locale: tr })} haftası`;
+  return format(d, "MMM yyyy", { locale: tr });
 }
 
 /** Pick a sensible granularity for a range length (keeps charts readable). */
@@ -62,7 +63,7 @@ export function bucketByPeriod(
 
 /** Complaints per weekday (Mon..Sun) — useful to spot staffing patterns. */
 export function weekdayDistribution(complaints: Pick<ComplaintRecord, "reportedAt">[]) {
-  const names = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  const names = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
   const counts = new Array(7).fill(0);
   for (const c of complaints) counts[(c.reportedAt.getDay() + 6) % 7] += 1;
   return names.map((label, i) => ({ label, count: counts[i] }));

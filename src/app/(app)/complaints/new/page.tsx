@@ -7,7 +7,7 @@ import { createComplaintAction } from "@/app/actions/complaints";
 import { ComplaintForm } from "@/components/complaints/complaint-form";
 import { toDateTimeInput } from "@/lib/utils/format";
 
-export const metadata: Metadata = { title: "New complaint" };
+export const metadata: Metadata = { title: "Yeni şikâyet" };
 
 export default async function NewComplaintPage() {
   const user = await requireUser();
@@ -20,8 +20,8 @@ export default async function NewComplaintPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
-        <h2 className="font-display text-3xl font-semibold text-ink">Register a complaint</h2>
-        <p className="mt-1 text-sm text-muted">Record the guest&apos;s feedback. Fields marked * are required.</p>
+        <h2 className="font-display text-2xl font-semibold text-ink">Yeni şikâyet kaydı</h2>
+        <p className="mt-1 text-sm text-muted">Misafirin geri bildirimini kaydedin. * işaretli alanlar zorunludur.</p>
       </div>
       <ComplaintForm
         mode="create"

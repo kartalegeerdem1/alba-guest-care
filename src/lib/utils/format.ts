@@ -1,13 +1,13 @@
 /** Formatting helpers shared by server and client components. */
 
-const dateTimeFmt = new Intl.DateTimeFormat("en-GB", {
+const dateTimeFmt = new Intl.DateTimeFormat("tr-TR", {
   day: "2-digit",
   month: "short",
   year: "numeric",
   hour: "2-digit",
   minute: "2-digit",
 });
-const dateFmt = new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+const dateFmt = new Intl.DateTimeFormat("tr-TR", { day: "2-digit", month: "short", year: "numeric" });
 
 export function formatDateTime(d: Date | string | null | undefined): string {
   if (!d) return "—";
@@ -19,32 +19,32 @@ export function formatDate(d: Date | string | null | undefined): string {
   return dateFmt.format(new Date(d));
 }
 
-/** Human-friendly duration from hours, e.g. 0.5 → "30m", 26 → "1d 2h". */
+/** Human-friendly duration from hours, e.g. 0.5 → "30 dk", 26 → "1 g 2 sa". */
 export function formatHours(hours: number | null | undefined): string {
   if (hours === null || hours === undefined || !Number.isFinite(hours)) return "—";
   const totalMinutes = Math.round(hours * 60);
-  if (totalMinutes < 60) return `${totalMinutes}m`;
+  if (totalMinutes < 60) return `${totalMinutes} dk`;
   const days = Math.floor(totalMinutes / (24 * 60));
   const h = Math.floor((totalMinutes % (24 * 60)) / 60);
   const m = totalMinutes % 60;
-  if (days > 0) return h > 0 ? `${days}d ${h}h` : `${days}d`;
-  return m > 0 ? `${h}h ${m}m` : `${h}h`;
+  if (days > 0) return h > 0 ? `${days} g ${h} sa` : `${days} g`;
+  return m > 0 ? `${h} sa ${m} dk` : `${h} sa`;
 }
 
 export function formatPercent(value: number | null | undefined, digits = 1): string {
   if (value === null || value === undefined || !Number.isFinite(value)) return "—";
-  return `${(value * 100).toFixed(digits)}%`;
+  return `%${(value * 100).toFixed(digits).replace(".", ",")}`;
 }
 
 export function relativeTime(d: Date | string, now: Date = new Date()): string {
   const diffMs = now.getTime() - new Date(d).getTime();
   const minutes = Math.round(diffMs / 60000);
-  if (minutes < 1) return "just now";
-  if (minutes < 60) return `${minutes} min ago`;
+  if (minutes < 1) return "az önce";
+  if (minutes < 60) return `${minutes} dk önce`;
   const hours = Math.round(minutes / 60);
-  if (hours < 24) return `${hours} h ago`;
+  if (hours < 24) return `${hours} sa önce`;
   const days = Math.round(hours / 24);
-  if (days < 30) return `${days} d ago`;
+  if (days < 30) return `${days} gün önce`;
   return formatDate(d);
 }
 
